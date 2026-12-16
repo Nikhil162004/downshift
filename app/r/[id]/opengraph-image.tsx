@@ -58,9 +58,14 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 10, background: "#0e5a3a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, fontWeight: 700, color: "#f5f2ea" }}>
-            ⇣
-          </div>
+          {/* Same mark as the app header, drawn as SVG: Satori has no glyph for
+              "⇣" and tries (and fails) to fetch a dynamic font for it. */}
+          <svg width="42" height="42" viewBox="0 0 26 26">
+            <rect x="1" y="1" width="24" height="24" rx="6" fill="#0e5a3a" />
+            <path d="M6 8.5h5.2l3.8 5.2 3.8-5.2H21" fill="none" stroke="#f5f2ea" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M6 17.5h5.2" fill="none" stroke="#149a5c" strokeWidth="1.9" strokeLinecap="round" />
+            <path d="M14.5 17.5H20" fill="none" stroke="#f5f2ea" strokeWidth="1.9" strokeLinecap="round" />
+          </svg>
           <div style={{ fontSize: 30, fontWeight: 600 }}>Downshift</div>
           <div style={{ fontSize: 18, color: "#8b877d", marginLeft: 8 }}>by Meterline</div>
         </div>
