@@ -69,11 +69,15 @@ Fixture lines live in `tests/fixtures.ts` (`SUPPORT_BOT`, `TICKET_TAGGER`, `ANAL
 
 Covers the $5 maximum, missing store, failed or successful budget RPC, invalid reservation, and shared rate-limiter outage using mocked responses. These do not test Postgres concurrency.
 
+## `tests/email.test.ts` — 3 tests
+
+Checks that missing credentials use the no-send fallback, mocked Resend success and failure are reported correctly, and the HTML savings line is escaped. These are mocked tests, not proof of delivery.
+
 ## Not covered by automated tests (honest list)
 
 - **UI flows / React components** — verified manually with Playwright screenshots in `docs/screenshots/` and the flows in `BUILD_LOG.md`. Adding @testing-library/react + a couple of form tests (inferred-tag removal on edit, localStorage rehydration) is the first thing I'd add with more time.
 - **API route handlers** — exercised by curl in `BUILD_LOG.md` (create → lead → render → OG, 400s, 404, 429, budget cap, garbage-LLM fallback); a supertest-style suite against the route handlers with the LLM client mocked would make those permanent.
-- **Supabase/Resend drivers** — no real-account integration test has been run. SQL reservation concurrency, provider billing and actual email delivery remain unverified.
+- **Supabase/Resend integration** — a sample report was saved in Supabase and the user reported receiving a test email at the Resend account address. Delivery to other recipients remains unavailable without a verified domain. SQL reservation concurrency and provider billing remain unverified.
 
 ## CI
 

@@ -2,6 +2,13 @@
 
 This file tracks work that requires real accounts, independent evidence, or the candidate's own participation. Do not mark a step complete until it has actually happened.
 
+## Current deployment notes
+
+- Public site and GitHub repository are live; a sample report was saved and viewed.
+- NaraRouter GLM 5.3 Flash Free returned a valid live intake response. Free eligibility, pricing and overage behavior may change; keep the prepaid balance at zero and validate safeguards before relying on them.
+- Resend is configured with its test sender. The user reported receiving a test message at their own Resend account address. Other recipients require a verified sending domain and a new delivery test.
+- Latest local CI: 55 tests pass, with lint and type-check passing. Verify the remote GitHub Actions run separately.
+
 ## Before enabling AI or deploying
 
 - [ ] Create a dedicated Supabase project. Apply the entire `supabase/schema.sql` in its SQL editor. Verify the service role can call both RPCs, while anon/authenticated roles cannot access the tables or functions.
