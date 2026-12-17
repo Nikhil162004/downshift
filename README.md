@@ -37,6 +37,10 @@ No env vars are required to run locally: the manual form, the report page, the d
 | `REPORT_STORE_DIR` | file storage alternative | self-host with disk |
 | `RESEND_API_KEY`, `EMAIL_FROM` | transactional email | best-effort; leads still save without it |
 
+### Production readiness warning
+
+This is a prototype, not yet ready to submit or deploy with a live LLM key. The local JSON spend ledger does not make an atomic reservation, and the in-memory IP limiter is not shared between instances. Concurrent calls or multiple serverless instances can exceed the intended limit. Replace both with a shared atomic store, enforce a hard per-visitor $5/day limit, and test concurrency before enabling AI in production. File and memory reports are not durable in a serverless deployment. Configure and test Supabase and Resend for real report storage and delivery. Verify all model names, prices, and benchmark citations against current official sources before relying on the estimates.
+
 ### Deploy
 
 1. Push the repo to GitHub → import into **Vercel** (Next.js preset, no build changes needed).

@@ -71,6 +71,8 @@ The invariant `Σ lever savings === current − optimised` is asserted in the te
 
 ## How LLM cost and latency are bounded
 
+**Production caveat:** The following are prototype controls, not a guaranteed hard cap. The file ledger has a check/write race and does not share state between serverless instances. The IP limiter is process-local. A shared atomic per-visitor budget and rate limiter must be implemented and concurrency-tested before using a live LLM key in production.
+
 | Bound | Mechanism |
 |---|---|
 | Daily $ cap | `lib/server/llm-budget.ts` — worst-case cost pre-checked before the call; actual usage recorded after; default $5/day (`LLM_DAILY_CAP_USD`); refuses with a friendly message when hit; **fails closed** if the ledger can't be persisted |

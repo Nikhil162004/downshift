@@ -80,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
+        <header className="border-b border-line bg-paper sticky top-0 z-40">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 flex items-center justify-between">
             <Link href="/" className="rounded-md" aria-label="Downshift home">
               <Mark />
@@ -99,7 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 FAQ
               </Link>
               <Link
-                href="/#analyze"
+                href="/analyze"
                 className="px-4 py-1.5 rounded-lg bg-ink text-paper font-medium hover:bg-brand-deep transition-colors"
               >
                 Analyze my spend
