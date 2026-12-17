@@ -32,7 +32,7 @@ describe("cachingSaving — per-provider cache mechanics", () => {
   });
 
   it("explicit caching charges writes: Anthropic 1.25x write makes the saving larger still when reuse is high", () => {
-    // Fable 5.2: read $0.80, write $10.00 per 1M; 1 write per 10 requests.
+    // Fable 5.2: read $0.20, write $10.00 per 1M; 1 write per 10 requests.
     // prefix per request = 1,000 tokens. Without cache: 1M × ... compute directly:
     const requests = 1_000_000;
     const input = 1_000;
@@ -41,7 +41,7 @@ describe("cachingSaving — per-provider cache mechanics", () => {
     const writes = requests / 10;
     const writeTokens = writes * input;
     const readTokens = requests * input - writeTokens;
-    const expected = 8000 - (readTokens * 0.8) / 1e6 - (writeTokens * 10) / 1e6;
+    const expected = 8000 - (readTokens * 0.2) / 1e6 - (writeTokens * 10) / 1e6;
     expect(r.saving).toBeCloseTo(expected, 4);
     expect(r.saving).toBeLessThan(8000);
   });

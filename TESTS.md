@@ -1,13 +1,13 @@
 # TESTS.md
 
-**47 automated tests across 3 files.** Run them all with:
+**52 automated tests across 4 files.** Run them all with:
 
 ```bash
 npm install
 npm run test        # vitest run
 ```
 
-(or `npm run test:watch` while developing). Node 20+. No network, no database, no API keys needed — the suites are pure functions.
+(or `npm run test:watch` while developing). Node 20+. No network, no database, no API keys needed — the suites use pure functions and mocked network responses.
 
 Requirements from the brief: ≥ 8 tests, ≥ 5 on the cost engine (including one proving levers aren't double-counted), ≥ 2 on validating LLM output. We have **19 engine tests** (7 specifically on the waterfall) and **14 validation tests**.
 
@@ -65,11 +65,15 @@ Fixture lines live in `tests/fixtures.ts` (`SUPPORT_BOT`, `TICKET_TAGGER`, `ANAL
 - `workloadSchema`: accepts a default line; rejects unknown model id, shares > 1, and zero lines.
 - **Pricing freshness:** every model's `priceCheckedAt` equals `PRICING_CHECKED_AT` — docs and engine can't silently drift.
 
+## `tests/server-guards.test.ts` — 5 tests
+
+Covers the $5 maximum, missing store, failed or successful budget RPC, invalid reservation, and shared rate-limiter outage using mocked responses. These do not test Postgres concurrency.
+
 ## Not covered by automated tests (honest list)
 
 - **UI flows / React components** — verified manually with Playwright screenshots in `docs/screenshots/` and the flows in `BUILD_LOG.md`. Adding @testing-library/react + a couple of form tests (inferred-tag removal on edit, localStorage rehydration) is the first thing I'd add with more time.
 - **API route handlers** — exercised by curl in `BUILD_LOG.md` (create → lead → render → OG, 400s, 404, 429, budget cap, garbage-LLM fallback); a supertest-style suite against the route handlers with the LLM client mocked would make those permanent.
-- **Supabase/Resend drivers** — integration-tested by hand against the driver interfaces; the memory/file drivers are the ones exercised locally.
+- **Supabase/Resend drivers** — no real-account integration test has been run. SQL reservation concurrency, provider billing and actual email delivery remain unverified.
 
 ## CI
 

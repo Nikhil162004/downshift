@@ -183,7 +183,7 @@ export const MODELS = {
 
   // ──────────────────────────── Anthropic ────────────────────────────
   // https://platform.claude.com/docs/en/about-claude/pricing
-  // Cache read = 0.1x input; 5-minute cache write = 1.25x input.
+  // Cache-read rates vary by model; 5-minute cache write = 1.25x input.
   "claude-fable-5.2": {
     id: "claude-fable-5.2",
     provider: "anthropic",
@@ -193,7 +193,7 @@ export const MODELS = {
     pricing: {
       inputPerM: 8.0,
       outputPerM: 40.0,
-      cachedInputPerM: 0.8,
+      cachedInputPerM: 0.2,
       cacheWritePerM: 10.0,
       cacheMechanic: "explicit",
       batchFactor: 0.5,
@@ -211,7 +211,7 @@ export const MODELS = {
     pricing: {
       inputPerM: 4.0,
       outputPerM: 20.0,
-      cachedInputPerM: 0.4,
+      cachedInputPerM: 0.2,
       cacheWritePerM: 5.0,
       cacheMechanic: "explicit",
       batchFactor: 0.5,
@@ -229,7 +229,7 @@ export const MODELS = {
     pricing: {
       inputPerM: 2.0,
       outputPerM: 10.0,
-      cachedInputPerM: 0.2,
+      cachedInputPerM: 0.1,
       cacheWritePerM: 2.5,
       cacheMechanic: "explicit",
       batchFactor: 0.5,

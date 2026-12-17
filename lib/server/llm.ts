@@ -1,5 +1,5 @@
 import { buildIntakeSystemPrompt, buildIntakeUserPrompt, MAX_INTAKE_CHARS } from "@/lib/prompt";
-import { checkBudget, recordSpend, callCostUsd } from "./llm-budget";
+import { reserveBudget, callCostUsd } from "./llm-budget";
 
 /**
  * Server-side LLM client for the intake endpoint.
@@ -11,7 +11,7 @@ import { checkBudget, recordSpend, callCostUsd } from "./llm-budget";
  *   LLM_API_KEY        (required — the key never reaches the client)
  *   LLM_BASE_URL       default https://api.openai.com/v1
  *   LLM_MODEL          default gpt-6-luna   (the cheap model — intake needs no frontier)
- *   LLM_INPUT_USD_PER_M / LLM_OUTPUT_USD_PER_M  for the spend cap (defaults below)
+ *   LLM_INPUT_USD_PER_M / LLM_OUTPUT_USD_PER_M  explicit conservative upper-bound prices
  *   LLM_DAILY_CAP_USD  default 5
  *
  * The intake call is deliberately routed to a SMALL model: the task is
@@ -21,9 +21,7 @@ import { checkBudget, recordSpend, callCostUsd } from "./llm-budget";
 
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const DEFAULT_MODEL = "gpt-6-luna";
-/** gpt-6-luna list: $0.10 in / $0.50 out per 1M (defaults for the spend cap). */
-const DEFAULT_INPUT_PER_M = 0.1;
-const DEFAULT_OUTPUT_PER_M = 0.5;
+
 
 const MAX_OUTPUT_TOKENS = 1400;
 const TIMEOUT_MS = 20_000;
@@ -64,26 +62,21 @@ export async function runIntakeCompletion(description: string): Promise<LlmResul
   }
   const baseUrl = (process.env.LLM_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/$/, "");
   const model = process.env.LLM_MODEL ?? DEFAULT_MODEL;
-  const inputPerM = Number(process.env.LLM_INPUT_USD_PER_M ?? DEFAULT_INPUT_PER_M);
-  const outputPerM = Number(process.env.LLM_OUTPUT_USD_PER_M ?? DEFAULT_OUTPUT_PER_M);
+  const inputPerM = Number(process.env.LLM_INPUT_USD_PER_M);
+  const outputPerM = Number(process.env.LLM_OUTPUT_USD_PER_M);
 
   const system = buildIntakeSystemPrompt();
   const user = buildIntakeUserPrompt(description.slice(0, MAX_INTAKE_CHARS));
 
-  // ── Spend cap: refuse BEFORE spending if worst case would breach today's cap.
-  const worstCase = callCostUsd(
-    estimateTokens(system + user),
-    MAX_OUTPUT_TOKENS,
-    inputPerM,
-    outputPerM,
-  );
-  const budget = await checkBudget(worstCase);
-  if (!budget.allowed) {
-    return {
-      ok: false,
-      kind: "budget",
-      message: `Today's LLM budget is used up (cap $${budget.capUsd}/day). The manual form below works exactly the same — nothing else is limited.`,
-    };
+  // Budget the full request pessimistically using UTF-8 bytes plus provider
+  // framing headroom. Configure prices as upper bounds, including any fees.
+  // Reservation remains charged even when the upstream response is lost.
+  if (!Number.isFinite(inputPerM) || !Number.isFinite(outputPerM) || inputPerM <= 0 || outputPerM <= 0) {
+    return { ok: false, kind: "budget", message: "AI intake is paused until its pricing and shared budget are configured. Use the manual form below." };
+  }
+  const worstCase = callCostUsd(4 * (Buffer.byteLength(system + user, "utf8") + 1024), MAX_OUTPUT_TOKENS, inputPerM, outputPerM);
+  if (!(await reserveBudget(worstCase))) {
+    return { ok: false, kind: "budget", message: "AI intake is unavailable or its daily budget is used up. The manual form below still works." };
   }
 
   // ── Call with a hard timeout.
@@ -148,15 +141,6 @@ export async function runIntakeCompletion(description: string): Promise<LlmResul
   const inputTokens = usageRaw?.prompt_tokens ?? estimateTokens(system + user);
   const outputTokens = usageRaw?.completion_tokens ?? estimateTokens(content);
   const costUsd = callCostUsd(inputTokens, outputTokens, inputPerM, outputPerM);
-  const persisted = await recordSpend(costUsd);
-  if (!persisted) {
-    // Fail closed: if we can't account for spend, stop serving LLM calls.
-    return {
-      ok: false,
-      kind: "budget",
-      message: "Spend tracking is unavailable right now, so the AI intake is paused to stay inside the daily cap. The manual form below works.",
-    };
-  }
 
   return { ok: true, raw: content, usage: { inputTokens, outputTokens, costUsd } };
 }

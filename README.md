@@ -24,14 +24,14 @@ npm run dev          # http://localhost:3000
 
 No env vars are required to run locally: the manual form, the report page, the demo report (`/r/demo`), the OG image and all tests work out of the box (in-memory store, AI intake shows "not switched on" and the manual form carries on — which is the fallback working).
 
-**Tests / CI locally:** `npm run test` (47 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
+**Tests / CI locally:** `npm run test` (52 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
 
 ### Environment variables (see `.env.example`)
 
 | Variable | Needed for | Notes |
 |---|---|---|
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | AI plain-English intake | any OpenAI-compatible provider; default model `gpt-6-luna` |
-| `LLM_INPUT_USD_PER_M`, `LLM_OUTPUT_USD_PER_M`, `LLM_DAILY_CAP_USD` | spend cap ledger | defaults $0.10/$0.50 per 1M, cap $5/day |
+| `LLM_INPUT_USD_PER_M`, `LLM_OUTPUT_USD_PER_M`, `LLM_DAILY_CAP_USD` | spend cap ledger | set explicit conservative upper-bound prices; global cap at most $5/day |
 | `NEXT_PUBLIC_SITE_URL` | metadata + OG | e.g. `https://downshift.vercel.app` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | durable storage | run `supabase/schema.sql` first |
 | `REPORT_STORE_DIR` | file storage alternative | self-host with disk |
@@ -39,7 +39,7 @@ No env vars are required to run locally: the manual form, the report page, the d
 
 ### Production readiness warning
 
-This is a prototype, not yet ready to submit or deploy with a live LLM key. The local JSON spend ledger does not make an atomic reservation, and the in-memory IP limiter is not shared between instances. Concurrent calls or multiple serverless instances can exceed the intended limit. Replace both with a shared atomic store, enforce a hard per-visitor $5/day limit, and test concurrency before enabling AI in production. File and memory reports are not durable in a serverless deployment. Configure and test Supabase and Resend for real report storage and delivery. Verify all model names, prices, and benchmark citations against current official sources before relying on the estimates.
+This is a prototype, not yet ready to submit. AI intake now requires a Supabase-backed atomic global daily reservation capped at $5 and fails closed if it cannot reserve. The global cap is stricter than a per-visitor cap, but relies on correctly configured upper-bound prices, token accounting, and provider billing limits. The shared IP limiter also needs a trusted proxy that strips spoofed forwarding headers. The SQL functions and concurrency behavior have not yet been tested on a real Supabase project. Configure and test Supabase and Resend, set a provider-side budget, and verify all prices and benchmarks before deployment. Memory and file stores are for development only.
 
 ### Deploy
 
@@ -67,12 +67,12 @@ This is a prototype, not yet ready to submit or deploy with a live LLM key. The 
 | `lib/tiers.ts` | quality tiers per task type (LMArena 2026-11-22 backbone) + routing shares |
 | `lib/engine.ts` | the deterministic cost waterfall |
 | `lib/intake-schema.ts`, `lib/intake.ts`, `lib/prompt.ts` | LLM contract: schema, tolerant parse, prompt |
-| `lib/server/` | rate limiter, $5/day spend ledger, report store (Supabase → file → memory), Resend email |
+| `lib/server/` | shared rate limiter, $5/day budget reservation, report store (Supabase → file → memory), Resend email |
 | `app/api/` | `/api/intake`, `/api/reports`, `/api/leads` |
 | `app/` | landing, `/analyze`, `/r/[id]` report, `/r/[id]/opengraph-image` |
-| `tests/` | 47 tests (engine 19 · intake 14 · schema/models 14) — see `TESTS.md` |
+| `tests/` | 52 tests (engine 19 · intake 14 · schema/models 14 · server guards 5) — see `TESTS.md` |
 | `docs/screenshots/` | the screenshots above |
-| `scripts/` | `screenshots.mjs` (Playwright), `mock-llm.mjs` (run intake locally with no API key) |
+| `scripts/` | `screenshots.mjs` (Playwright), `mock-llm.mjs` (mock upstream LLM; still requires the shared budget database) |
 
 Docs the brief asks for, all at the repo root: `ARCHITECTURE.md` · `BUILD_LOG.md` · `RETRO.md` · `TESTS.md` · `PRICING_SOURCES.md` · `MODEL_TIERS.md` · `PROMPTS.md` · `GTM.md` · `UNIT_ECONOMICS.md` · `CUSTOMER_CONVERSATIONS.md` · `LANDING_COPY.md` · `METRICS.md`.
 
@@ -93,10 +93,6 @@ npm run build && npx next start -p 3100 &
 node scripts/screenshots.mjs http://localhost:3100
 ```
 
-## Try the intake without a key
+## Test AI intake
 
-```bash
-node scripts/mock-llm.mjs 3999 valid &          # OpenAI-compatible mock on :3999
-LLM_API_KEY=test LLM_BASE_URL=http://127.0.0.1:3999/v1 npm run dev
-# then type a description on /analyze and press "Extract workload lines"
-```
+AI intake needs a Supabase project with `supabase/schema.sql` applied, an API key, and explicit `LLM_INPUT_USD_PER_M` and `LLM_OUTPUT_USD_PER_M` upper bounds. Without these, it safely falls back to manual entry. `scripts/mock-llm.mjs` can stand in for the upstream LLM, but the shared budget database is still required.

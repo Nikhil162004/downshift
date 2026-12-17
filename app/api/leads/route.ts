@@ -4,7 +4,7 @@ import { workloadSchema } from "@/lib/workload";
 import { analyzeWorkload, formatUsd } from "@/lib/engine";
 import { getStore, isValidReportId, newReportId } from "@/lib/server/report-store";
 import { sendReportEmail } from "@/lib/server/email";
-import { clientIp, leadLimiter } from "@/lib/server/rate-limit";
+import { clientIp, checkRateLimit, leadLimiter } from "@/lib/server/rate-limit";
 
 
 const SPEND_BANDS = ["< $100", "$100–$1k", "$1k–$10k", "$10k–$50k", "$50k+"] as const;
@@ -28,7 +28,7 @@ const leadSchema = z.object({
  */
 export async function POST(req: Request) {
   const ip = clientIp(req.headers);
-  const rl = leadLimiter.check(ip);
+  const rl = await checkRateLimit("lead", ip, 5, leadLimiter);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions from this address — try again later." },

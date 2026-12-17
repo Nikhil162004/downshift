@@ -42,7 +42,7 @@ flowchart TB
 ## Data flow: plain English → final report
 
 1. **Input.** User types a description on `/analyze` (max 2,000 chars) or fills the form directly. A draft (`lines`, `description`, `inferred`) is written to `localStorage` on every change and rehydrated on load, so a reload never loses work.
-2. **LLM extraction (the only AI step).** `POST /api/intake` → rate limit (10/hr/IP) → spend-cap pre-check → call an OpenAI-compatible `chat/completions` endpoint (`response_format: json_object`, `temperature: 0`, `max_completion_tokens: 1400`, 20 s AbortController timeout) → record actual token cost from the response `usage` → `extractJsonObject` (tolerates fences/prose) → `normalizeIntake` (coerces `"40,000"`, `70`→`0.7`) → zod `intakeResponseSchema`.
+2. **LLM extraction (the only AI step).** `POST /api/intake` → rate limit (10/hr/IP) → spend-cap pre-check → call an OpenAI-compatible `chat/completions` endpoint (`response_format: json_object`, `temperature: 0`, `max_completion_tokens: 1400`, 20 s AbortController timeout) → reserve a conservative upper bound atomically before the request (no refunds) → `extractJsonObject` (tolerates fences/prose) → `normalizeIntake` (coerces `"40,000"`, `70`→`0.7`) → zod `intakeResponseSchema`.
 3. **Human review.** The extracted lines populate the editor; fields the model flagged in `inferredFields` carry an amber "inferred" tag that disappears the moment the user edits that field. *No cost is computed from unreviewed AI values* — only the preview panel on the same page reacts, live, to what the user is looking at.
 4. **Validate + persist.** "See my full report" → `POST /api/reports` → `workloadSchema.safeParse` (zod, 1–12 lines, integer bounds, shares 0–1) → `analyzeWorkload()` runs server-side once (can't store a report the engine can't compute) → `newReportId()` (10 chars, ambiguity-free alphabet) → store `{id, lines, source}` only. **No email or company is accepted on this endpoint.**
 5. **Report render.** `/r/[id]` is a server component: fetch lines → `analyzeWorkload(lines)` → render. Same math everywhere: the live preview, the report page, the OG image and the lead email all call the same pure functions.
@@ -71,25 +71,23 @@ The invariant `Σ lever savings === current − optimised` is asserted in the te
 
 ## How LLM cost and latency are bounded
 
-**Production caveat:** The following are prototype controls, not a guaranteed hard cap. The file ledger has a check/write race and does not share state between serverless instances. The IP limiter is process-local. A shared atomic per-visitor budget and rate limiter must be implemented and concurrency-tested before using a live LLM key in production.
+**Production caveat:** Supabase SQL functions atomically reserve a conservative amount against a global UTC-day budget and apply shared fixed-window limits. The global budget is at most $5, so it is stricter than $5 per visitor. Reservations are never refunded, including on timeout. It fails closed if the database or explicit price configuration is unavailable. This relies on conservative correct prices, provider token-limit and billing behavior, and a provider-side billing cap. The SQL has not yet been tested against live Supabase or under concurrency. A trusted reverse proxy must remove spoofed forwarded-IP headers. Local development can use an in-memory limiter; production without Supabase denies API writes unless explicitly put in local-preview mode.
 
 | Bound | Mechanism |
 |---|---|
-| Daily $ cap | `lib/server/llm-budget.ts` — worst-case cost pre-checked before the call; actual usage recorded after; default $5/day (`LLM_DAILY_CAP_USD`); refuses with a friendly message when hit; **fails closed** if the ledger can't be persisted |
-| Per-IP abuse | Fixed-window limiter (`lib/server/rate-limit.ts`): intake 10/hr, leads 5/hr, report creation 30/hr; `retry-after` header returned |
-| Input size | 2,000-char cap server-side (rejected with 400 before any LLM call) |
-| Output size | `max_completion_tokens: 1400` |
-| Latency | 20 s AbortController timeout; UI shows a spinner and falls back on timeout |
-| Model choice | `gpt-6-luna` ($0.10/$0.50 per 1M) — ≈$0.0003/call; ~16,000 calls could fit under the cap |
-| Blast radius | Any LLM failure keeps the manual form fully functional; the calculator is 100% deterministic and never depends on the LLM |
+| Global daily budget | Atomic SQL reservation, capped at $5 UTC per day; never refunded |
+| Per-IP limits | Shared SQL fixed-hour windows when Supabase is configured; local memory only for development |
+| Input / output | 2,000 characters; 1,400 output tokens |
+| Timeout | 20 seconds; manual fallback remains available |
+| Model pricing | Operator must set conservative upper-bound input and output prices, including any fees |
 
 ## What I'd change to handle 10,000 reports a day
 
 10k/day ≈ 7 requests a minute at peak 3× — the compute is trivial (the engine is microseconds). The real work is state and abuse:
 
 1. **Store → Postgres (Neon/Supabase) pointed at `supabase/schema.sql`; lead/report writes through a connection pool.** The file/memory drivers become dev-only.
-2. **Rate limiting → Upstash Redis (sliding window) keyed on IP + a device cookie**, because in-memory limiters don't share state across serverless instances. Same interface, one file to swap.
-3. **Spend ledger → Redis `INCRBYFLOAT` with a hard `EXPIRE` at UTC midnight**, atomic check-and-reserve before the call (the file ledger races under concurrency). Raise the cap only after LLM spend is a monitored metric.
+2. **Rate limiting:** validate the trusted proxy IP chain, add expiry/cleanup of old SQL windows, and consider Redis sliding windows.
+3. **Spend ledger:** integration-test SQL reservations under concurrency, add monitoring, and retain the conservative provider-side billing limit.
 4. **Cache the extraction**: hash the normalized description → look up previous LLM response in Redis (5% of HN traffic pastes the same example). Cuts calls and makes repeat inputs instant.
 5. **Report rendering**: `/r/[id]` becomes `revalidate`-cached (or CDN-cached via `Cache-Control: s-maxage`) keyed by id — reports are immutable; OG images cached at the edge the same way. One compute per report, ever.
 6. **Postgres indexes** on `leads(report_id)` (already in schema); partition leads by month when they pass ~1M rows; move emails to Resend's batch API if volume grows.

@@ -1,8 +1,7 @@
 /**
  * In-memory fixed-window rate limiter.
  *
- * Good enough for a free lead-gen tool on one serverless region; on multi-region
- * deploys swap the Map for Upstash Redis (see ARCHITECTURE.md "10k reports/day").
+ * Used only as a local-preview fallback. Production uses the shared SQL limiter.
  * Deliberately tiny, zero deps, and easy to unit test.
  */
 
@@ -58,3 +57,28 @@ export function clientIp(headers: Headers): string {
 export const intakeLimiter = new FixedWindowLimiter(10, 60 * 60 * 1000); // 10 LLM calls / hour / IP
 export const leadLimiter = new FixedWindowLimiter(5, 60 * 60 * 1000); // 5 lead submissions / hour / IP
 export const reportCreateLimiter = new FixedWindowLimiter(30, 60 * 60 * 1000); // 30 saves / hour / IP
+
+/** Shared atomic limiter when Supabase is configured, process-local in previews. */
+export async function checkRateLimit(scope: string, ip: string, limit: number, fallback: FixedWindowLimiter): Promise<RateLimitResult> {
+  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    // Production must not silently fall back to process-local limits.
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_PREVIEW !== "true") {
+      return { allowed: false, remaining: 0, retryAfterSeconds: 60 };
+    }
+    return fallback.check(ip);
+  }
+  try {
+    const { createHash } = await import("node:crypto");
+    const subject = createHash("sha256").update(`${scope}:${ip}`).digest("hex");
+    const res = await fetch(`${url}/rest/v1/rpc/consume_rate_limit`, {
+      method: "POST",
+      headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ p_subject: subject, p_limit: limit }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok && (await res.json()) === true) return { allowed: true, remaining: 0, retryAfterSeconds: 0 };
+  } catch { /* Fail closed when shared storage is unavailable. */ }
+  return { allowed: false, remaining: 0, retryAfterSeconds: 3600 };
+}

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { MAX_INTAKE_CHARS } from "@/lib/prompt";
 import { parseIntakeResponse, describeFailure } from "@/lib/intake";
 import { runIntakeCompletion } from "@/lib/server/llm";
-import { clientIp, intakeLimiter } from "@/lib/server/rate-limit";
-import { getBudgetSnapshot } from "@/lib/server/llm-budget";
+import { clientIp, checkRateLimit, intakeLimiter } from "@/lib/server/rate-limit";
+import { dailyCapUsd } from "@/lib/server/llm-budget";
 
 export const maxDuration = 30;
 
@@ -17,7 +17,7 @@ export const maxDuration = 30;
  */
 export async function POST(req: Request) {
   const ip = clientIp(req.headers);
-  const rl = intakeLimiter.check(ip);
+  const rl = await checkRateLimit("intake", ip, 10, intakeLimiter);
   if (!rl.allowed) {
     return NextResponse.json(
       {
@@ -77,11 +77,9 @@ export async function POST(req: Request) {
 
 /** GET /api/intake → tiny status probe so the UI can say whether AI intake is on. */
 export async function GET() {
-  const budget = await getBudgetSnapshot();
-  const configured = Boolean(process.env.LLM_API_KEY);
+  const configured = Boolean(process.env.LLM_API_KEY && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY && Number(process.env.LLM_INPUT_USD_PER_M) > 0 && Number(process.env.LLM_OUTPUT_USD_PER_M) > 0);
   return NextResponse.json({
     configured,
-    budgetCapUsd: budget.capUsd,
-    budgetSpentUsd: budget.spentUsd,
+    budgetCapUsd: dailyCapUsd(),
   });
 }

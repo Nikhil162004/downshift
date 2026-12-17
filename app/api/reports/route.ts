@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { workloadSchema } from "@/lib/workload";
 import { analyzeWorkload } from "@/lib/engine";
 import { getStore, isValidReportId, newReportId } from "@/lib/server/report-store";
-import { clientIp, reportCreateLimiter } from "@/lib/server/rate-limit";
+import { clientIp, checkRateLimit, reportCreateLimiter } from "@/lib/server/rate-limit";
 
 
 /**
@@ -12,7 +12,7 @@ import { clientIp, reportCreateLimiter } from "@/lib/server/rate-limit";
  */
 export async function POST(req: Request) {
   const ip = clientIp(req.headers);
-  const rl = reportCreateLimiter.check(ip);
+  const rl = await checkRateLimit("report", ip, 30, reportCreateLimiter);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many reports from this address. Try again later." },

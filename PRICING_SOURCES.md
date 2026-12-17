@@ -20,7 +20,7 @@ Source: https://platform.claude.com/docs/en/about-claude/pricing
 - Claude Opus 5.5: input $4.00 / output $20.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-15
 - Claude Sonnet 5.5: input $2.00 / output $10.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-15
 - Claude Haiku 5.5: input $0.10 / output $0.50 per 1M tokens (prompts up to 100k tokens; 5× above that) — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-15
-- Prompt caching: write = 1.25× base input (5-minute TTL) → Fable 5.2 $10.00, Opus 5.5 $5.00, Sonnet 5.5 $2.50, Haiku 5.5 $0.125; read = 0.1× base input → $0.80 / $0.40 / $0.20 / $0.01 — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-15
+- Prompt caching: write = 1.25× base input (5-minute TTL) → Fable 5.2 $10.00, Opus 5.5 $5.00, Sonnet 5.5 $2.50, Haiku 5.5 $0.125; read = $0.20 / $0.20 / $0.10 / $0.01 for Fable / Opus / Sonnet / Haiku respectively — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-15
 - Batch API: 50% off input and output tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-15
 
 Model in the engine: `cacheMechanic: "explicit"` (writes cost 1.25×), `batchFactor: 0.5`.
