@@ -60,7 +60,7 @@ export default function LeadForm({
       setMessage(
         data.emailSent
           ? "Check your inbox — the report link is on its way."
-          : "Saved. Use the link below to come back to this report anytime.",
+          : "Your report is saved, but we couldn't send the email. Use the link below to return to it.",
       );
     } catch {
       setState("error");
