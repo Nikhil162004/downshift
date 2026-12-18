@@ -23,7 +23,7 @@ This file tracks work that requires real accounts, independent evidence, or the 
 - [ ] Push this repository to your public GitHub account and import it into Vercel (or another permitted host).
 - [ ] Set server-side environment variables from `.env.example`, run the SQL schema, and set `NEXT_PUBLIC_SITE_URL` to the actual HTTPS URL. Do not set `ALLOW_LOCAL_PREVIEW` in production.
 - [ ] Test manual entry, AI intake, fallback, report creation, lead capture, email delivery, sharing and the OG card on the deployed URL. Verify public reports contain no email or company details. Confirm links continue working after a server restart.
-- [ ] Run Lighthouse mobile on the deployed URL and save results: performance ≥85, accessibility ≥90, best practices ≥90. Fix and rerun if needed.
+- [x] Run Lighthouse mobile on the deployed homepage and save results: performance 98, accessibility 95, best practices 100 (one run; reports in `audits/`). Scores can vary by run and device.
 - [ ] Add the deployed URL and demo video URL to `README.md`; replace remaining placeholders.
 
 ## Candidate participation
