@@ -70,7 +70,7 @@ Source: https://api-docs.deepseek.com/quick_start/pricing
 - DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens (peak, cache miss) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-15
 - DeepSeek Flash (V4.1 Flash): input $0.30 / output $1.20 per 1M tokens (peak, cache miss) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-15
 - Prompt caching (cache hit): V4 Pro $0.044, Flash $0.006 per 1M tokens (peak) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-15
-- Off-peak: **all rates are exactly half** outside 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-15
+- Off-peak: **all rates are exactly half** outside 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri, excluding Chinese public holidays — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-15
 
 Model in the engine: list prices are the PEAK rates (conservative). DeepSeek has no async batch API; its off-peak 50% discount is modelled as `batchFactor: 0.5` (batch/off-peak lever) — flagged in the lever note. `cacheMechanic: "automatic"`.
 
@@ -82,7 +82,7 @@ Source: https://www.together.ai/pricing (Serverless Inference, non-US, non-Fast 
 - Inkling 2 Small: input $0.30 / output $1.00 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-15
 - Qwen3.8 Flash: input $0.15 / output $0.47 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-15
 - Prompt caching: cached input $0.15 (Muse Spark Open), $0.03 (Inkling 2 Small); no cached rate shown for Qwen3.8 Flash → `"none"` — https://www.together.ai/pricing — checked 2026-12-15
-- Batch: Together advertises "up to 50%" but only for specific listed models (e.g. Llama-3.3-70B-Instruct-Turbo, whisper-large-v3); docs say "models not listed run at standard rates". None of our three models is on the listed set → `batchFactor: 1` (no discount assumed) — https://www.together.ai/pricing and https://docs.together.ai/docs/batch-inference — checked 2026-12-15
+- Batch: Together advertises "up to 50%" but only for specific listed models (e.g. whisper-large-v3 and parakeet-tdt-0.6b-v3); docs say "models not listed run at standard rates". None of our three models is on the listed set → `batchFactor: 1` (no discount assumed) — https://www.together.ai/pricing and https://docs.together.ai/docs/batch-inference — checked 2026-12-15
 
 Note: Together's catalog changes weekly (new open-weight models appear as they are released); these three were the current flagship / small / value open-weight entries on check day.
 
@@ -112,3 +112,7 @@ Note: Together's catalog changes weekly (new open-weight models appear as they a
 The engine applies OpenAI long-context rates when average input exceeds 272,000 tokens: input and cache read are 2×, output is 1.5×. Claude Haiku 5.5 rates are 5× above 100,000 input tokens, including cache reads and writes. Thresholds are applied to the average request, so a mixed distribution straddling a threshold may still differ from the estimate. Other model-specific long-context charges and cache storage fees have not been comprehensively modelled; check the official source for the actual workload. Batch savings are computed per routed segment after its own cache saving, not apportioned by request share.
 
 Mistral's official catalog now also lists Mistral 5 Nano and Flash; their availability, tier positioning and benchmark evidence must be evaluated before adding them. This is a partial audit, not a claim that all model tiers, prices or cache and batch eligibility have been independently verified.
+
+## Context-window corrections
+
+Anthropic documents a 1M-token context window for Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: https://platform.claude.com/docs/en/models/opus-5-5/overview. Mistral Large 4 is listed with a 1M-token context window: https://docs.mistral.ai/models/mistral-large-4-0. These catalog values do not independently validate request input/output limits or suitability. The other models’ context windows remain to be checked individually.

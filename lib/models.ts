@@ -189,7 +189,7 @@ export const MODELS = {
     provider: "anthropic",
     name: "Claude Fable 5.2",
     positioning: "frontier",
-    contextK: 200,
+    contextK: 1000,
     pricing: {
       inputPerM: 8.0,
       outputPerM: 40.0,
@@ -207,7 +207,7 @@ export const MODELS = {
     provider: "anthropic",
     name: "Claude Opus 5.5",
     positioning: "frontier",
-    contextK: 200,
+    contextK: 1000,
     pricing: {
       inputPerM: 4.0,
       outputPerM: 20.0,
@@ -225,7 +225,7 @@ export const MODELS = {
     provider: "anthropic",
     name: "Claude Sonnet 5.5",
     positioning: "mid",
-    contextK: 200,
+    contextK: 1000,
     pricing: {
       inputPerM: 2.0,
       outputPerM: 10.0,
@@ -243,7 +243,7 @@ export const MODELS = {
     provider: "anthropic",
     name: "Claude Haiku 5.5",
     positioning: "small",
-    contextK: 200,
+    contextK: 1000,
     pricing: {
       // $0.10 / $0.50 for prompts up to 100k tokens (longer prompts cost 5x).
       inputPerM: 0.1,
@@ -343,7 +343,7 @@ export const MODELS = {
     provider: "mistral",
     name: "Mistral Large 4",
     positioning: "frontier",
-    contextK: 256,
+    contextK: 1000,
     pricing: {
       inputPerM: 0.7,
       outputPerM: 2.1,
@@ -405,7 +405,7 @@ export const MODELS = {
       cacheMechanic: "automatic",
       batchFactor: 0.5,
       batchNote:
-        "No async batch API; off-peak scheduling is 50% off peak (peak = 01:00-04:00 & 06:00-10:00 UTC, Mon-Fri).",
+        "No async batch API; off-peak scheduling is 50% off peak (peak = 01:00-04:00 & 06:00-10:00 UTC, Mon-Fri, excluding Chinese public holidays).",
     },
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing",
     priceCheckedAt: PRICING_CHECKED_AT,
@@ -424,7 +424,7 @@ export const MODELS = {
       cacheMechanic: "automatic",
       batchFactor: 0.5,
       batchNote:
-        "No async batch API; off-peak scheduling is 50% off peak (peak = 01:00-04:00 & 06:00-10:00 UTC, Mon-Fri).",
+        "No async batch API; off-peak scheduling is 50% off peak (peak = 01:00-04:00 & 06:00-10:00 UTC, Mon-Fri, excluding Chinese public holidays).",
     },
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing",
     priceCheckedAt: PRICING_CHECKED_AT,

@@ -14,6 +14,12 @@ describe("model catalog — coverage requirements from the brief", () => {
     }
   });
 
+  it("records the documented 1M context windows for Claude 5 and Mistral Large 4", () => {
+    for (const id of ["claude-fable-5.2", "claude-opus-5.5", "claude-sonnet-5.5", "claude-haiku-5.5", "mistral-large-4"] as const) {
+      expect(MODELS[id].contextK).toBe(1000);
+    }
+  });
+
   it("every model has positive input/output prices", () => {
     for (const id of MODEL_IDS) {
       const p = MODELS[id].pricing;
