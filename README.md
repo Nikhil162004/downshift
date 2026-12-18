@@ -12,7 +12,7 @@
 | ![Full report](docs/screenshots/04-report-full.png) **Full report** — lever chart, per-line breakdowns, top-3 options, lead capture. | ![AI review](docs/screenshots/08-ai-review.png) **AI review step** — extracted fields with amber "inferred" tags to edit before any math. |
 | ![Step-by-step waterfall](docs/screenshots/05-report-steps.png) **Step-by-step waterfall** — how each line's saving is built, in order, no double-counting. | ![Mobile](docs/screenshots/07-mobile-report.png) **Mobile** — the report on a phone. |
 
-**Demo video:** `TODO — link to 2–3 minute Loom/YouTube walkthrough` *(to be recorded by the candidate; script: landing → describe workload → review inferred fields → report → copy share link → open /r/demo OG card → email capture)*
+**Demo video:** A 2½-minute captioned draft has been recorded for review; it has not yet been uploaded. Add the final public video link before submission.
 
 ## Quick start
 
