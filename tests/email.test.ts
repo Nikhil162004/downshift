@@ -32,3 +32,17 @@ describe("transactional report email", () => {
     expect(html).toContain('&lt;script&gt;');
   });
 });
+
+describe("Brevo transactional email", () => {
+  it("uses Brevo when configured and reports rejected sends", async () => {
+    vi.stubEnv("BREVO_API_KEY", "test-brevo-key");
+    vi.stubEnv("BREVO_FROM_EMAIL", "sender@example.test");
+    const mock = vi.fn().mockResolvedValueOnce(new Response("{}", { status: 201 })).mockResolvedValueOnce(new Response("{}", { status: 403 }));
+    vi.stubGlobal("fetch", mock);
+    const args = { to: "recipient@example.test", reportUrl: "https://example.test/r/a", savingsLine: "$10" };
+    expect(await sendReportEmail(args)).toEqual({ sent: true, transport: "brevo" });
+    expect(mock.mock.calls[0][0]).toBe("https://api.brevo.com/v3/smtp/email");
+    expect(JSON.parse(mock.mock.calls[0][1].body)).toMatchObject({ sender: { email: "sender@example.test" }, to: [{ email: args.to }] });
+    expect(await sendReportEmail(args)).toEqual({ sent: false, transport: "brevo" });
+  });
+});
