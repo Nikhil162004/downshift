@@ -83,7 +83,7 @@ export interface ModelPricing {
   cacheWritePerM?: number;
   /**
    * "automatic": provider caches repeated prefixes for you (no write fee).
-   * "explicit":   you must write/refresh the cache and pay the write rate.
+   * "explicit":   model write charges and estimate write/refresh frequency.
    * "none":       no prompt-cache read discount published for this model.
    */
   cacheMechanic: "automatic" | "explicit" | "none";
@@ -117,12 +117,13 @@ export const MODELS = {
     provider: "openai",
     name: "GPT-6.3 Astra",
     positioning: "frontier",
-    contextK: 1000,
+    contextK: 1050,
     pricing: {
       inputPerM: 8.0,
       outputPerM: 40.0,
       cachedInputPerM: 0.4,
-      cacheMechanic: "automatic",
+      cacheWritePerM: 10, // 30-minute cache retention
+      cacheMechanic: "explicit",
       batchFactor: 0.5,
       batchNote: "Batch API: $4.00 in / $20.00 out per 1M (50% off).",
     },
@@ -134,12 +135,13 @@ export const MODELS = {
     provider: "openai",
     name: "GPT-6.2 Sol",
     positioning: "mid",
-    contextK: 1000,
+    contextK: 1050,
     pricing: {
       inputPerM: 2.0,
       outputPerM: 10.0,
       cachedInputPerM: 0.1,
-      cacheMechanic: "automatic",
+      cacheWritePerM: 2.5, // 30-minute cache retention
+      cacheMechanic: "explicit",
       batchFactor: 0.5,
       batchNote: "Batch API: $1.00 in / $5.00 out per 1M (50% off).",
     },
@@ -151,12 +153,13 @@ export const MODELS = {
     provider: "openai",
     name: "GPT-6.1 Terra",
     positioning: "mid",
-    contextK: 1000,
+    contextK: 1050,
     pricing: {
       inputPerM: 1.0,
       outputPerM: 5.0,
       cachedInputPerM: 0.05,
-      cacheMechanic: "automatic",
+      cacheWritePerM: 1.25, // 30-minute cache retention
+      cacheMechanic: "explicit",
       batchFactor: 0.5,
       batchNote: "Batch API: $0.50 in / $2.50 out per 1M (50% off).",
     },
@@ -168,12 +171,13 @@ export const MODELS = {
     provider: "openai",
     name: "GPT-6 Luna",
     positioning: "small",
-    contextK: 1000,
+    contextK: 1050,
     pricing: {
       inputPerM: 0.1,
       outputPerM: 0.5,
       cachedInputPerM: 0.01,
-      cacheMechanic: "automatic",
+      cacheWritePerM: 0.125, // 30-minute cache retention
+      cacheMechanic: "explicit",
       batchFactor: 0.5,
       batchNote: "Batch API: $0.05 in / $0.25 out per 1M (50% off).",
     },
@@ -377,7 +381,7 @@ export const MODELS = {
     provider: "mistral",
     name: "Ministral 3 (3B)",
     positioning: "small",
-    contextK: 128,
+    contextK: 256,
     pricing: {
       inputPerM: 0.1,
       outputPerM: 0.1,
@@ -437,7 +441,7 @@ export const MODELS = {
     provider: "together",
     name: "Muse Spark Open (816B)",
     positioning: "frontier",
-    contextK: 512,
+    contextK: 1000,
     pricing: {
       inputPerM: 1.25,
       outputPerM: 4.25,
@@ -456,7 +460,7 @@ export const MODELS = {
     provider: "together",
     name: "Inkling 2 Small",
     positioning: "small",
-    contextK: 256,
+    contextK: 1000,
     pricing: {
       inputPerM: 0.3,
       outputPerM: 1.0,
@@ -474,7 +478,7 @@ export const MODELS = {
     provider: "together",
     name: "Qwen3.8 Flash",
     positioning: "small",
-    contextK: 256,
+    contextK: 1000,
     pricing: {
       inputPerM: 0.15,
       outputPerM: 0.47,

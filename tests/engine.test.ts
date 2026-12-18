@@ -23,12 +23,18 @@ describe("listCost — baseline arithmetic", () => {
 });
 
 describe("cachingSaving — per-provider cache mechanics", () => {
-  it("automatic caching: cached prefix billed at cachedInputPerM (OpenAI 5% of input)", () => {
+  it("OpenAI caching accounts for 30-minute cache writes and reads", () => {
     // 1M requests × 1,000 prefix tokens = 1B prefix tokens.
-    // Without cache: 1B × $8/1M = $8,000. With cache: 1B × $0.40/1M = $400.
-    // Saving = $7,600.
+    // Baseline $8,000; 90% reads cost $360, 10% writes cost $1,000.
+    // Saving = $6,640 under the one-write-per-ten-requests assumption.
     const r = cachingSaving("gpt-6.3-astra", 1_000_000, 1_000, 1);
-    expect(r.saving).toBeCloseTo(7600, 6);
+    expect(r.saving).toBeCloseTo(6640, 6);
+  });
+
+  it("applies long-context rates to OpenAI cache writes and reads", () => {
+    // One request-equivalent write and nine reads at >272k tokens.
+    const saving = cachingSaving("gpt-6.3-astra", 10, 300_000, 1).saving;
+    expect(saving).toBeCloseTo(10 * 300_000 * 16 / 1_000_000 - (300_000 * 20 + 9 * 300_000 * 0.8) / 1_000_000, 8);
   });
 
   it("explicit caching charges writes: Anthropic 1.25x write makes the saving larger still when reuse is high", () => {

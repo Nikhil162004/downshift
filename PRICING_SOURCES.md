@@ -33,10 +33,10 @@ Source: https://developers.openai.com/api/docs/pricing
 - GPT-6.2 Sol: input $2.00 / output $10.00 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-15
 - GPT-6.1 Terra: input $1.00 / output $5.00 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-15
 - GPT-6 Luna: input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-15
-- Prompt caching: cached input = $0.40 / $0.10 / $0.05 / $0.01 (≈5% of input; no write fee on the standard path shown) — https://developers.openai.com/api/docs/pricing — checked 2026-12-15
+- Prompt caching: cached input = $0.40 / $0.10 / $0.05 / $0.01 (5% of input except Luna at 10%; 30-minute writes are 1.25× input) — https://developers.openai.com/api/docs/pricing — checked 2026-12-15
 - Batch API: $4.00/$20.00 (Astra), $1.00/$5.00 (Sol), $0.50/$2.50 (Terra), $0.05/$0.25 (Luna) → 50% off — https://developers.openai.com/api/docs/pricing — checked 2026-12-15
 
-Model in the engine: `cacheMechanic: "automatic"`, `batchFactor: 0.5`. (Fast mode at 2× and Ultrafast at 3× are deliberately excluded — standard tier only.)
+Model in the engine: `cacheMechanic: "explicit"` models write charges at one write per ten requests, `batchFactor: 0.5`. (Fast mode at 2× and Ultrafast at 3× are deliberately excluded — standard tier only.)
 
 ## Google (Gemini)
 
@@ -93,7 +93,7 @@ Note: Together's catalog changes weekly (new open-weight models appear as they a
 | Rule | Where it lives |
 |---|---|
 | Cached-input rate ($/1M) | `ModelPricing.cachedInputPerM` |
-| Cache-write premium (explicit caching, 1.25×) | `ModelPricing.cacheWritePerM` + `CACHE_WRITES_EVERY_N_REQUESTS = 10` in `lib/engine.ts` |
+| Cache-write premium (where priced, typically 1.25×) | `ModelPricing.cacheWritePerM` + `CACHE_WRITES_EVERY_N_REQUESTS = 10` in `lib/engine.ts` |
 | `cacheMechanic`: `automatic` / `explicit` / `none` | `ModelPricing.cacheMechanic` — read-through fees only exist when a cached rate is published |
 | Batch / off-peak multiplier | `ModelPricing.batchFactor` (0.5 = 50% off, 1 = no discount) |
 | Meterline committed capacity | Flat 20% off the optimised residual, applied last — `METERLINE_DISCOUNT = 0.2` |
@@ -115,4 +115,6 @@ Mistral's official catalog now also lists Mistral 5 Nano and Flash; their availa
 
 ## Context-window corrections
 
-Anthropic documents a 1M-token context window for Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: https://platform.claude.com/docs/en/models/opus-5-5/overview. Mistral Large 4 is listed with a 1M-token context window: https://docs.mistral.ai/models/mistral-large-4-0. These catalog values do not independently validate request input/output limits or suitability. The other models’ context windows remain to be checked individually.
+Anthropic documents a 1M-token context window for Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: https://platform.claude.com/docs/en/models/opus-5-5/overview. Mistral Large 4 is listed with a 1M-token context window: https://docs.mistral.ai/models/mistral-large-4-0. These catalog values do not independently validate request input/output limits or suitability. Further corrections: OpenAI models list 1.05M; Ministral 3 3B lists 256K; Together lists 1M for Muse Spark Open, Inkling 2 Small and Qwen3.8 Flash. Context is not the same as the maximum input or output size.
+
+OpenAI lists 30-minute cache writes at 1.25× standard input, including on default prompt caching. We estimate one write per ten requests; actual cache hit and write rates vary. See https://developers.openai.com/api/docs/guides/prompt-caching and https://developers.openai.com/api/docs/pricing. Extended retention is excluded.

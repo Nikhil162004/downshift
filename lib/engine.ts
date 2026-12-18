@@ -40,7 +40,7 @@ import type { WorkloadLine } from "./workload";
 
 export const METERLINE_DISCOUNT = 0.2;
 /**
- * Explicit-caching providers (Anthropic, Gemini Flash-Lite) charge a premium
+ * Providers with cache-write charges (including OpenAI and Anthropic) charge a premium
  * to WRITE the cache. We assume one write per 10 requests sharing a prefix
  * (5-minute TTL, steady traffic: write once, reuse nine times).
  */
@@ -166,7 +166,8 @@ function pricingForInput(model: ModelId, inputTokens: number) {
   const p = getModel(model).pricing;
   if (getModel(model).provider === "openai" && inputTokens > 272_000) {
     return { ...p, inputPerM: p.inputPerM * 2, outputPerM: p.outputPerM * 1.5,
-      cachedInputPerM: p.cachedInputPerM == null ? undefined : p.cachedInputPerM * 2 };
+      cachedInputPerM: p.cachedInputPerM == null ? undefined : p.cachedInputPerM * 2,
+      cacheWritePerM: p.cacheWritePerM == null ? undefined : p.cacheWritePerM * 2 };
   }
   if (model === "claude-haiku-5.5" && inputTokens > 100_000) {
     return { ...p, inputPerM: p.inputPerM * 5, outputPerM: p.outputPerM * 5,
