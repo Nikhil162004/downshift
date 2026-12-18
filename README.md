@@ -17,14 +17,14 @@
 ## Quick start
 
 ```bash
-git clone <this repo> && cd downshift
+git clone https://github.com/Nikhil162004/downshift.git && cd downshift
 npm install
 npm run dev          # http://localhost:3000
 ```
 
 No env vars are required to run locally: the manual form, the report page, the demo report (`/r/demo`), the OG image and all tests work out of the box (in-memory store, AI intake shows "not switched on" and the manual form carries on — which is the fallback working).
 
-**Tests / CI locally:** `npm run test` (52 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
+**Tests / CI locally:** `npm run test` (55 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
 
 ### Environment variables (see `.env.example`)
 
@@ -39,7 +39,7 @@ No env vars are required to run locally: the manual form, the report page, the d
 
 ### Production readiness warning
 
-This is a prototype, not yet ready to submit. AI intake now requires a Supabase-backed atomic global daily reservation capped at $5 and fails closed if it cannot reserve. The global cap is stricter than a per-visitor cap, but relies on correctly configured upper-bound prices, token accounting, and provider billing limits. The shared IP limiter also needs a trusted proxy that strips spoofed forwarding headers. The SQL functions and concurrency behavior have not yet been tested on a real Supabase project. Configure and test Supabase and Resend, set a provider-side budget, and verify all prices and benchmarks before deployment. Memory and file stores are for development only.
+This is a prototype, not yet ready to submit. AI intake now requires a Supabase-backed atomic global daily reservation capped at $5 and fails closed if it cannot reserve. The global cap is stricter than a per-visitor cap, but relies on correctly configured upper-bound prices, token accounting, and provider billing limits. The shared IP limiter also needs a trusted proxy that strips spoofed forwarding headers. The SQL functions and concurrency behavior have not yet been tested on a real Supabase project. A sample report was stored in Supabase, and a test email was delivered to the Resend account address. Resend still requires a verified domain to email other recipients. Verify provider billing safeguards, all prices and benchmarks before submission. Memory and file stores are for development only.
 
 ### Deploy
 
@@ -47,11 +47,11 @@ This is a prototype, not yet ready to submit. AI intake now requires a Supabase-
 2. Add the env vars above (at minimum `LLM_API_KEY` + a Supabase project with `supabase/schema.sql` applied).
 3. Set `NEXT_PUBLIC_SITE_URL` to the production URL so OG images resolve absolutely.
 
-> **Deployed URL:** `TODO — https://<your-deployment>.vercel.app` *(the candidate must deploy and paste the live URL here before submitting; localhost screenshots don't count)*
+> **Deployed URL:** https://downshift-nikhil162004s-projects.vercel.app
 
 ## Decisions (5 trade-offs, and why)
 
-1. **Intake runs on a small model (`gpt-6-luna`), not a frontier one.** The job is structured extraction from two sentences; a frontier model would cost ~80× more for no measurable quality gain, and every dollar of intake spend eats into the $5/day cap that keeps the tool free. Trade-off accepted: slightly noisier extraction on bizarre phrasing, which the inferred-field review step exists to catch.
+1. **Intake uses a configurable model, not an LLM for the calculations.** The live deployment uses NaraRouter’s `glm-5.3-flash-free`, which passed a small live extraction test. Its eligibility, limits and pricing may change; conservative budget reservations still apply. Trade-off accepted: slightly noisier extraction on bizarre phrasing, which the inferred-field review step exists to catch.
 2. **The waterfall is order-dependent by design — and that order is tested.** Downgrade → routing → caching → batch → committed, each lever pricing only the residual the previous one left. The obvious alternative (sum independent lever savings) overstates savings by double-counting caching on models you just recommended replacing. The invariant `Σ lever savings = current − optimised` is asserted in `tests/engine.test.ts` for four fixture lines.
 3. **`/analyze` is a client component with `localStorage` persistence; the report page is a server component.** Form state wants instant reactivity and draft persistence across reloads (a hard requirement); the report wants server-rendered HTML for SEO, OG metadata and shareability. Splitting along that line keeps the client bundle to one component (~50 KB) and keeps every number computed server-identically by the same pure functions.
 4. **Leads live in a separate table from reports, so PII cannot leak into public links by accident.** "Strip email/company from the public version" is a filter someone can forget; a schema where the public page literally has no query for `leads` is a structure that can't forget. Trade-off: two writes on the lead path and an orphan report is possible if the lead insert fails — acceptable, since the report is public-safe anyway.
