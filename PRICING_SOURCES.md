@@ -122,3 +122,5 @@ OpenAI lists 30-minute cache writes at 1.25× standard input, including on defau
 ## Minimum cacheable prefixes
 
 The estimator uses average input tokens multiplied by the repeated-prefix share as an approximation to prefix length. It suppresses savings below published minimums of 1,024 tokens for the listed OpenAI GPT-6 models, 512 for the listed Claude 5 models, and 4,096 for Gemini 4 Carbon, 4 Neon and 3.8 Flash. Sources: https://developers.openai.com/api/docs/guides/prompt-caching, https://platform.claude.com/docs/en/build-with-claude/prompt-caching and https://ai.google.dev/gemini-api/docs/caching. Minimums for remaining models are not yet verified. Actual cache eligibility and hits depend on tokenization, prefix matching, request timing and provider behavior.
+
+Mistral states cache hits use 64-token blocks and cannot occur for prompts under 64 tokens; the estimator uses a conservative 64-token shared-prefix minimum for Mistral Large 4. Actual hits are block-aligned, depend on the request prefix and cache availability, and may require a stable prompt cache key: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching.

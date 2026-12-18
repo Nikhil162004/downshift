@@ -86,3 +86,9 @@ Checks that missing credentials use the no-send fallback, mocked Resend success 
 ## Additional pricing regression tests
 
 `tests/engine.test.ts` tests OpenAI and Haiku long-context boundaries and verifies batch is calculated separately for routed model segments after caching.
+
+## Live shared-guard concurrency spot check
+
+Six parallel database management API calls used one unique synthetic rate-limit subject and a limit of 3. Three were allowed and three denied; the synthetic rate-limit row was removed afterward. This tests one concurrent burst against the production database function, not distributed client-IP trust or all app instances.
+
+Six parallel database calls each attempted a $0.001 budget reservation with a temporary test cap of $1.4816 after observing the live reserved total at $1.4786. Three were allowed and three denied; the resulting live reservation was $1.4816. No LLM calls were made, so the test consumed $0.003 of the UTC day's *reservation capacity*, not provider charges; reservations intentionally are not refunded. This is one contention test, not proof of provider billing limits or behavior during an outage.

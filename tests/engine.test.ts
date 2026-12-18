@@ -63,6 +63,8 @@ describe("cachingSaving — per-provider cache mechanics", () => {
     expect(cachingSaving("gemini-4-carbon", 100, 4095, 1).saving).toBe(0);
     expect(cachingSaving("gemini-4-carbon", 100, 4096, 1).saving).toBeGreaterThan(0);
     expect(cachingSaving("gemini-3.8-flash", 100, 8000, 0.5).saving).toBe(0);
+    expect(cachingSaving("mistral-large-4", 100, 63, 1).saving).toBe(0);
+    expect(cachingSaving("mistral-large-4", 100, 64, 1).saving).toBeGreaterThan(0);
   });
 
   it("returns 0 for a zero prefix share", () => {

@@ -214,7 +214,7 @@ export function cachingSaving(
   // Prefix length is estimated from the average request. Cache minimums are
   // model-specific; unknown minimums remain an explicit estimate limitation.
   const provider = getModel(model).provider;
-  const minPrefix = provider === "openai" ? 1024 : provider === "anthropic" ? 512 :
+  const minPrefix = provider === "openai" ? 1024 : provider === "anthropic" ? 512 : model === "mistral-large-4" ? 64 :
     (model === "gemini-4-carbon" || model === "gemini-4-neon" || model === "gemini-3.8-flash") ? 4096 : 0;
   if (inputTokens * cacheableShare < minPrefix) {
     return { saving: 0, note: `Estimated repeated prefix is below the ${minPrefix}-token cache minimum.` };
