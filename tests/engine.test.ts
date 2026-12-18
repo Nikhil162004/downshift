@@ -24,11 +24,10 @@ describe("listCost — baseline arithmetic", () => {
 
 describe("cachingSaving — per-provider cache mechanics", () => {
   it("OpenAI caching accounts for 30-minute cache writes and reads", () => {
-    // 1M requests × 1,000 prefix tokens = 1B prefix tokens.
-    // Baseline $8,000; 90% reads cost $360, 10% writes cost $1,000.
-    // Saving = $6,640 under the one-write-per-ten-requests assumption.
-    const r = cachingSaving("gpt-6.3-astra", 1_000_000, 1_000, 1);
-    expect(r.saving).toBeCloseTo(6640, 6);
+    // 1M requests × 2,000 prefix tokens = 2B prefix tokens.
+    // Baseline $16,000; 90% reads cost $720, 10% writes cost $2,000.
+    const r = cachingSaving("gpt-6.3-astra", 1_000_000, 2_000, 1);
+    expect(r.saving).toBeCloseTo(13280, 6);
   });
 
   it("applies long-context rates to OpenAI cache writes and reads", () => {
@@ -54,6 +53,16 @@ describe("cachingSaving — per-provider cache mechanics", () => {
 
   it("returns 0 when the model has no published cache-read rate (Mistral Small 4)", () => {
     expect(cachingSaving("mistral-small-4", 1_000_000, 2_000, 0.8).saving).toBe(0);
+  });
+
+  it("respects known minimum cacheable prefix lengths", () => {
+    expect(cachingSaving("gpt-6.3-astra", 100, 1023, 1).saving).toBe(0);
+    expect(cachingSaving("gpt-6.3-astra", 100, 1024, 1).saving).toBeGreaterThan(0);
+    expect(cachingSaving("claude-fable-5.2", 100, 511, 1).saving).toBe(0);
+    expect(cachingSaving("claude-fable-5.2", 100, 512, 1).saving).toBeGreaterThan(0);
+    expect(cachingSaving("gemini-4-carbon", 100, 4095, 1).saving).toBe(0);
+    expect(cachingSaving("gemini-4-carbon", 100, 4096, 1).saving).toBeGreaterThan(0);
+    expect(cachingSaving("gemini-3.8-flash", 100, 8000, 0.5).saving).toBe(0);
   });
 
   it("returns 0 for a zero prefix share", () => {
