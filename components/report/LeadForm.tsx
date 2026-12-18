@@ -85,8 +85,8 @@ export default function LeadForm({
             )}
             {highSavings && (
               <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
-                <strong className="font-semibold text-ink">Next step for a workload this size:</strong> a 20-minute call with Meterline
-                to lock in committed capacity at 20% off list. Reply to the email and we&apos;ll find a time.
+                <strong className="font-semibold text-ink">Next step for a workload this size:</strong> discuss committed-capacity pricing
+                with your provider and verify any discount before making a commitment.
               </p>
             )}
           </div>
@@ -99,11 +99,11 @@ export default function LeadForm({
     <section id="lead-form" aria-labelledby="lead-heading" className="rounded-2xl border border-line bg-card p-6 sm:p-8 scroll-mt-20">
       <div className="max-w-2xl">
         <h2 id="lead-heading" className="text-xl font-semibold tracking-tight">
-          {highSavings ? "Save this report — and talk to Meterline about the 20%" : "Keep this report"}
+          {highSavings ? "Save this report and explore committed pricing" : "Keep this report"}
         </h2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">
           {highSavings
-            ? "Enter your email to save the report and get the link. At this savings level, Meterline will follow up to show you how committed capacity captures more of it."
+            ? "Enter your email to save the report and get the link. Check committed-capacity terms with your provider before relying on any estimate."
             : "Enter your email and we'll send you the report link. Optional details help us tailor what we send — nothing is required beyond the email."}
         </p>
       </div>
