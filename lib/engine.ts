@@ -160,6 +160,22 @@ export interface Report {
 
 // ───────────────────────────── token math ─────────────────────────────
 
+/** Rate schedules for documented long-context thresholds. All tokens in a
+ * request use the applicable tier, not just the tokens above the threshold. */
+function pricingForInput(model: ModelId, inputTokens: number) {
+  const p = getModel(model).pricing;
+  if (getModel(model).provider === "openai" && inputTokens > 272_000) {
+    return { ...p, inputPerM: p.inputPerM * 2, outputPerM: p.outputPerM * 1.5,
+      cachedInputPerM: p.cachedInputPerM == null ? undefined : p.cachedInputPerM * 2 };
+  }
+  if (model === "claude-haiku-5.5" && inputTokens > 100_000) {
+    return { ...p, inputPerM: p.inputPerM * 5, outputPerM: p.outputPerM * 5,
+      cachedInputPerM: p.cachedInputPerM == null ? undefined : p.cachedInputPerM * 5,
+      cacheWritePerM: p.cacheWritePerM == null ? undefined : p.cacheWritePerM * 5 };
+  }
+  return p;
+}
+
 /** Cost of `requests` on `model` at list prices, no cache/batch. */
 export function listCost(
   model: ModelId,
@@ -167,7 +183,7 @@ export function listCost(
   inputTokens: number,
   outputTokens: number,
 ): number {
-  const p = getModel(model).pricing;
+  const p = pricingForInput(model, inputTokens);
   return (
     (requests * inputTokens * p.inputPerM) / 1_000_000 +
     (requests * outputTokens * p.outputPerM) / 1_000_000
@@ -190,7 +206,7 @@ export function cachingSaving(
   inputTokens: number,
   cacheableShare: number,
 ): CacheResult {
-  const p = getModel(model).pricing;
+  const p = pricingForInput(model, inputTokens);
   if (cacheableShare <= 0 || p.cacheMechanic === "none" || p.cachedInputPerM == null) {
     return { saving: 0, note: "No caching opportunity (no repeated prefix or no published cache rate)." };
   }
@@ -336,7 +352,7 @@ export function analyzeLine(line: WorkloadLine): LineAnalysis {
   let routingSaving = 0;
   let routingNote: string;
   // After routing, the line is two segments with their own models.
-  const segments: { share: number; model: ModelId }[] = [];
+  const segments: { share: number; model: ModelId; cacheSaving?: number }[] = [];
   if (routeTarget && routeShare > 0) {
     segments.push({ share: 1 - routeShare, model: effectiveModel });
     segments.push({ share: routeShare, model: routeTarget });
@@ -364,6 +380,7 @@ export function analyzeLine(line: WorkloadLine): LineAnalysis {
   const cacheNotes: string[] = [];
   for (const seg of segments) {
     const r = cachingSaving(seg.model, R * seg.share, IN, line.cacheableShare);
+    seg.cacheSaving = r.saving;
     cachingTotal += r.saving;
     if (r.saving > 0) cacheNotes.push(`${getModel(seg.model).name}: ${r.note}`);
   }
@@ -385,8 +402,8 @@ export function analyzeLine(line: WorkloadLine): LineAnalysis {
   let batchTotal = 0;
   const batchNotes: string[] = [];
   for (const seg of segments) {
-    // Residual attributable to this segment ≈ its share of residual cost.
-    const segResidual = residual * seg.share;
+    // Price each routed segment at its own model and subtract its own cache saving.
+    const segResidual = listCost(seg.model, R * seg.share, IN, OUT) - (seg.cacheSaving ?? 0);
     const m = getModel(seg.model);
     const s = batchSaving(seg.model, segResidual, line.batchableShare);
     batchTotal += s;

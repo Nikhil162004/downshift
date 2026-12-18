@@ -33,6 +33,9 @@ export function ReportView({
           below and we&apos;ll send it to you — your email never appears on the public page.
         </div>
       )}
+      <div role="note" className="rounded-xl border border-amber-line bg-amber-soft px-4 py-3 text-[14px] leading-relaxed text-amber">
+        <strong>Estimate, not a quote.</strong> Prices and model availability can change. Long-context tiers are modelled for the listed OpenAI models and Claude Haiku 5.5; other long-context, storage and provider fees may be missing. Check context limits, current provider prices and your own quality evaluations before switching models.
+      </div>
       {/* ───────────────────── Headline card ───────────────────── */}
       <section
         aria-label="Headline savings"

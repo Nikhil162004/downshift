@@ -82,3 +82,7 @@ Checks that missing credentials use the no-send fallback, mocked Resend success 
 ## CI
 
 `.github/workflows/ci.yml` runs on every push to `main` (and PRs): `npm ci` → `npm run lint` → `npm run typecheck` → `npm run test` → `npm run build`. All four pass locally before the last commit (see Day 1 entry in `BUILD_LOG.md`).
+
+## Additional pricing regression tests
+
+`tests/engine.test.ts` tests OpenAI and Haiku long-context boundaries and verifies batch is calculated separately for routed model segments after caching.

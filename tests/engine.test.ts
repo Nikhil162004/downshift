@@ -172,3 +172,32 @@ describe("analyzeWorkload — report level", () => {
     expect(report.monthlySavings).toBeLessThan(50);
   });
 });
+
+describe("long context pricing", () => {
+  it("applies OpenAI's long tier only above 272k input tokens", () => {
+    expect(listCost("gpt-6.3-astra", 1, 272_000, 100)).toBeCloseTo((272_000 * 8 + 100 * 40) / 1_000_000);
+    expect(listCost("gpt-6.3-astra", 1, 272_001, 100)).toBeCloseTo((272_001 * 16 + 100 * 60) / 1_000_000);
+  });
+  it("applies Haiku's 5x tier only above 100k input tokens", () => {
+    expect(listCost("claude-haiku-5.5", 1, 100_000, 100)).toBeCloseTo((100_000 * 0.1 + 100 * 0.5) / 1_000_000);
+    expect(listCost("claude-haiku-5.5", 1, 100_001, 100)).toBeCloseTo((100_001 * 0.5 + 100 * 2.5) / 1_000_000);
+    expect(cachingSaving("claude-haiku-5.5", 100, 100_001, 1).saving).toBeGreaterThan(cachingSaving("claude-haiku-5.5", 100, 100_000, 1).saving * 4.9);
+  });
+});
+
+describe("batch saving after model routing", () => {
+  it("prices each routed segment independently after caching", () => {
+    const line = { ...SUPPORT_BOT, batchableShare: 0.75, cacheableShare: 0.6 };
+    const result = analyzeLine(line);
+    expect(result.routing.applied).toBe(true);
+    const target = result.routing.targetModel!;
+    const shares = [{model: result.effectiveModel, share: 1 - result.routing.share}, {model: target, share: result.routing.share}];
+    const expected = shares.reduce((total, seg) => {
+      const requests = line.requestsPerMonth * seg.share;
+      const before = listCost(seg.model, requests, line.avgInputTokens, line.avgOutputTokens);
+      const afterCache = before - cachingSaving(seg.model, requests, line.avgInputTokens, line.cacheableShare).saving;
+      return total + batchSaving(seg.model, afterCache, line.batchableShare);
+    }, 0);
+    expect(result.batch.saving).toBeCloseTo(expected, 8);
+  });
+});

@@ -106,3 +106,9 @@ Note: Together's catalog changes weekly (new open-weight models appear as they a
 
 ## Re-checking these
 `PRICING_CHECKED_AT` is exported from `lib/models.ts`; a unit test (`tests/schema-and-models.test.ts`) asserts every model's `priceCheckedAt` equals it, so the docs and the engine can't silently drift. Re-run the model: `npm run test -- schema-and-models`.
+
+## Long-context and routing audit
+
+The engine applies OpenAI long-context rates when average input exceeds 272,000 tokens: input and cache read are 2×, output is 1.5×. Claude Haiku 5.5 rates are 5× above 100,000 input tokens, including cache reads and writes. Thresholds are applied to the average request, so a mixed distribution straddling a threshold may still differ from the estimate. Other model-specific long-context charges and cache storage fees have not been comprehensively modelled; check the official source for the actual workload. Batch savings are computed per routed segment after its own cache saving, not apportioned by request share.
+
+Mistral's official catalog now also lists Mistral 5 Nano and Flash; their availability, tier positioning and benchmark evidence must be evaluated before adding them. This is a partial audit, not a claim that all model tiers, prices or cache and batch eligibility have been independently verified.

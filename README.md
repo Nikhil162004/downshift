@@ -24,7 +24,7 @@ npm run dev          # http://localhost:3000
 
 No env vars are required to run locally: the manual form, the report page, the demo report (`/r/demo`), the OG image and all tests work out of the box (in-memory store, AI intake shows "not switched on" and the manual form carries on — which is the fallback working).
 
-**Tests / CI locally:** `npm run test` (55 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
+**Tests / CI locally:** `npm run test` (58 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
 
 ### Environment variables (see `.env.example`)
 
