@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dailyCapUsd, reserveBudget } from "@/lib/server/llm-budget";
 import { checkRateLimit, FixedWindowLimiter } from "@/lib/server/rate-limit";
+import { runIntakeCompletion } from "@/lib/server/llm";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("production guards", () => {
@@ -16,6 +17,20 @@ describe("production guards", () => {
     vi.stubEnv("SUPABASE_URL", "https://example.test"); vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("false", {status: 200})));
     expect(await reserveBudget(0.01)).toBe(false);
+  });
+  it("does not call the LLM provider when the reservation database is offline", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://database.example.test");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
+    vi.stubEnv("LLM_API_KEY", "test");
+    vi.stubEnv("LLM_BASE_URL", "https://provider.example.test");
+    vi.stubEnv("LLM_INPUT_USD_PER_M", "1");
+    vi.stubEnv("LLM_OUTPUT_USD_PER_M", "1");
+    const fetchMock = vi.fn().mockRejectedValue(new Error("database offline"));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await runIntakeCompletion("A support bot handles ten thousand requests per month.");
+    expect(result.ok).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("database.example.test");
   });
   it("accepts only a successful positive reservation", async () => {
     vi.stubEnv("SUPABASE_URL", "https://example.test"); vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");

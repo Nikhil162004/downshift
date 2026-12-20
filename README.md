@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| ![Analyze form](docs/screenshots/02-analyze-form.png) **/analyze** — plain-English intake above, structured lines below, live estimate in the rail. Drafts persist across reloads. | ![Report hero](docs/screenshots/03-report-hero.png) **/r/[id]** — headline numbers, band-aware copy, shareable link. |
+| ![Analyze form](docs/screenshots/02-analyze-form.png) **/analyze** — plain-English intake above, structured lines below, estimate after review confirmation. Drafts persist across reloads. | ![Report hero](docs/screenshots/03-report-hero.png) **/r/[id]** — headline numbers, band-aware copy, shareable link. |
 | ![Full report](docs/screenshots/04-report-full.png) **Full report** — lever chart, per-line breakdowns, top-3 options, lead capture. | ![AI review](docs/screenshots/08-ai-review.png) **AI review step** — extracted fields with amber "inferred" tags to edit before any math. |
 | ![Step-by-step waterfall](docs/screenshots/05-report-steps.png) **Step-by-step waterfall** — how each line's saving is built, in order, no double-counting. | ![Mobile](docs/screenshots/07-mobile-report.png) **Mobile** — the report on a phone. |
 
-**Demo video:** A 2½-minute captioned draft has been recorded for review; it has not yet been uploaded. Add the final public video link before submission.
+**Demo video:** A narrated demo has been recorded for review; it has not yet been uploaded and predates the review-confirmation change. Add the final public video link before submission.
 
 ## Quick start
 
@@ -24,7 +24,7 @@ npm run dev          # http://localhost:3000
 
 No env vars are required to run locally: the manual form, the report page, the demo report (`/r/demo`), the OG image and all tests work out of the box (in-memory store, AI intake shows "not switched on" and the manual form carries on — which is the fallback working).
 
-**Tests / CI locally:** `npm run test` (58 tests) · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
+**Tests / CI locally:** `npm run test` · `npm run typecheck` · `npm run lint` · `npm run build` · or all at once: `npm run ci`.
 
 ### Environment variables (see `.env.example`)
 
@@ -35,11 +35,12 @@ No env vars are required to run locally: the manual form, the report page, the d
 | `NEXT_PUBLIC_SITE_URL` | metadata + OG | e.g. `https://downshift.vercel.app` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | durable storage | run `supabase/schema.sql` first |
 | `REPORT_STORE_DIR` | file storage alternative | self-host with disk |
-| `RESEND_API_KEY`, `EMAIL_FROM` | transactional email | best-effort; leads still save without it |
+| `BREVO_API_KEY`, `BREVO_FROM_EMAIL` | transactional email | preferred provider; verified sender required |
+| `RESEND_API_KEY`, `EMAIL_FROM` | transactional email fallback | used when Brevo settings are absent; leads still save on email failure |
 
 ### Production readiness warning
 
-This is a prototype, not yet ready to submit. AI intake now requires a Supabase-backed atomic global daily reservation capped at $5 and fails closed if it cannot reserve. The global cap is stricter than a per-visitor cap, but relies on correctly configured upper-bound prices, token accounting, and provider billing limits. The shared IP limiter also needs a trusted proxy that strips spoofed forwarding headers. The SQL functions and concurrency behavior have not yet been tested on a real Supabase project. A sample report was stored in Supabase, and a test email was delivered to the Resend account address. Resend still requires a verified domain to email other recipients. Verify provider billing safeguards, all prices and benchmarks before submission. Memory and file stores are for development only.
+This prototype is not yet ready to submit. AI intake requires an atomic Supabase reservation and fails closed when the reservation cannot be made. The default $5/day reservation is an estimate, not a provider-side billing guarantee: verify provider pricing, token limits and a separate billing cap. Limited production database concurrency tests passed; they are not a complete outage or security audit. Brevo sent a report to the candidate's other Gmail address and the report link worked; a separate person's inbox has not been tested. Real customer conversations and other submission evidence remain incomplete.
 
 ### Deploy
 
@@ -70,7 +71,7 @@ This is a prototype, not yet ready to submit. AI intake now requires a Supabase-
 | `lib/server/` | shared rate limiter, $5/day budget reservation, report store (Supabase → file → memory), Resend email |
 | `app/api/` | `/api/intake`, `/api/reports`, `/api/leads` |
 | `app/` | landing, `/analyze`, `/r/[id]` report, `/r/[id]/opengraph-image` |
-| `tests/` | 52 tests (engine 19 · intake 14 · schema/models 14 · server guards 5) — see `TESTS.md` |
+| `tests/` | Automated engine, intake, email, schema and server-guard tests — see `TESTS.md` |
 | `docs/screenshots/` | the screenshots above |
 | `scripts/` | `screenshots.mjs` (Playwright), `mock-llm.mjs` (mock upstream LLM; still requires the shared budget database) |
 

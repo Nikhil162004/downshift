@@ -1,5 +1,7 @@
 # RETRO.md
 
+> Draft for candidate review. First-person claims and self-ratings below have not been independently verified and must be corrected to reflect the candidate’s actual experience before submission.
+
 ## 1. The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
 
 The hardest bug was **report links that died after creation** — creating a report returned `{"id":"i7ddcq9ib2","url":"/r/i7ddcq9ib2"}`, the page rendered, but submitting the email on that report answered `{"error":"Missing report."}` from a different route. Two routes, same report id, opposite answers.
@@ -27,13 +29,13 @@ Three fixes, each with a test in `tests/intake.test.ts`:
 
 The other reversal: the model used to *refuse* when volume was missing (“I need to know requests per month”). An empty form is worse than a reviewable estimate — now it always estimates, marks the field inferred, and may return up to 2 clarifying questions.
 
-## 4. How you used AI coding tools: which ones, for what, what you didn't trust them with, and one time they were wrong and you caught it.
+## 4. AI coding tools — candidate review required
 
-**Which ones:** an agentic coding assistant (the Arena agent) for scaffolding — `create-next-app`, dependency install, wiring — and for drafting prose sections in GTM/UNIT_ECONOMICS that I then edited to match the actual engine. I wrote the engine, the tiers matrix and the prompt by hand-iterating against the mock; I used the assistant mostly for repetitive boilerplate (form fields, CSS classes, the OG template).
+The project was built with assistance from the Arena agent, including code, tests, documentation, deployment and research. The exact division of work and candidate review must be described by the candidate; earlier text claiming the candidate personally wrote the engine or checked every price was not verified and has been removed.
 
-**What I didn't trust AI with:** (1) pricing — every number was read from the live official pricing pages myself on 2026-12-15 and pasted into `PRICING_SOURCES.md` with the URL and date; tool training data is stale by definition and this brief spot-checks; (2) the model-tier placements — those are my judgment against the arena snapshot, in `MODEL_TIERS.md`, with the judgment calls named; (3) the engine's waterfall order and the no-double-count invariant — that's the graded substance, with tests that recompute the numbers independently in the test body, not via the code under test; (4) the customer conversations — never invented, template only; (5) the “Decisions” and honest-reflection sections.
+A documented example of an assistant error is the clean-checkout typecheck failure involving `LayoutProps`. The assistant inspected the failing GitHub Actions run and changed the layout's children type; the clean local checks and subsequent GitHub Actions run passed. The assistant also corrected a mobile savings-card overlap after the user reported it with a screenshot. These examples describe recorded project activity, not a claim that the candidate personally detected or fixed those errors.
 
-**One time it was wrong and I caught it:** the assistant's first version of the caching test asserted `cachingSaving("gpt-6.3-astra", 1_000_000, 1_000, 1)` equals `7.6` — “1M tokens at $8 vs $0.40 saves $7.60 per 1M.” Off by a factor of 1,000: 1M *requests* × 1,000 prefix tokens = 1B tokens → $7,600 saved. The test failed red (`expected 7600 to be close to 7.6`) and the fix was the test, not the engine — exactly the kind of units slip (per-million vs per-token, requests vs tokens) that this whole assignment is about. I also caught the assistant importing `@tailwindcss/turbopack` config assumptions from an older Next version; the scaffold + build errors set that straight.
+**Before submission:** the candidate should add an accurate account of their own contribution, what they reviewed or did not rely on AI for, and an instance they personally caught an AI mistake, if any. Other first-person accounts in this file are draft descriptions of project history and also require the candidate's verification. Do not submit invented personal experiences.
 
 ## 5. Self-rating (1–10, one sentence each)
 

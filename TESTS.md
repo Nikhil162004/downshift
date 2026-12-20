@@ -98,3 +98,8 @@ Six parallel database calls each attempted a $0.001 budget reservation with a te
 Two production report submissions with distinct forged forwarding and real-IP headers returned validation errors as expected. Neither forged IP produced a corresponding hashed rate-limit subject in the production database. This supports, but does not prove in all deployment configurations, Vercel’s documented header-overwrite behavior: https://vercel.com/docs/headers/request-headers.
 
 A clean checkout CI failure was traced to using Next-generated `LayoutProps` before Next generated types. The layout now uses an explicit React children type; lint, typecheck, 62 tests and a build passed locally after removing `.next`. Remote GitHub Actions still needs verification after the fix.
+
+## Review gate and outage checks
+
+- `tests/server-guards.test.ts`: simulates a reservation database outage and confirms that no LLM-provider request follows. This is a mocked outage test, not a production database shutdown or billing guarantee.
+- Browser spot-check against a local production build: a mocked successful AI extraction showed no cost estimate and disabled report creation until the user confirmed review; after confirmation the estimate appeared. Reload required confirmation again. Manual form confirmation was also visible. This is a spot check, not a complete browser test suite.

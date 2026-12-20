@@ -50,6 +50,7 @@ export default function WorkloadForm() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
 
   // Hydrate persisted draft on mount.
@@ -77,11 +78,11 @@ export default function WorkloadForm() {
   const validation = useMemo(() => workloadSchema.safeParse({ lines }), [lines]);
   const preview = useMemo(() => {
     try {
-      return validation.success ? analyzeWorkload(validation.data.lines) : null;
+      return reviewConfirmed && validation.success ? analyzeWorkload(validation.data.lines) : null;
     } catch {
       return null;
     }
-  }, [validation]);
+  }, [validation, reviewConfirmed]);
 
   const updateLine = useCallback((id: string, patch: Partial<WorkloadLine>) => {
     setLines((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l)));
@@ -114,6 +115,7 @@ export default function WorkloadForm() {
       setIntake({ status: "error", message: "Add a bit more detail — mention the model, volume, or what the task does." });
       return;
     }
+    setReviewConfirmed(false);
     setIntake({ status: "loading" });
     try {
       const res = await fetch("/api/intake", {
@@ -164,6 +166,7 @@ export default function WorkloadForm() {
   }
 
   async function saveReport(prefill: boolean) {
+    if (!reviewConfirmed) return;
     if (!validation.success) {
       setShowErrors(true);
       return;
@@ -321,6 +324,15 @@ export default function WorkloadForm() {
             ))}
           </div>
 
+          <button
+            type="button"
+            onClick={() => { if (validation.success) setReviewConfirmed(true); else setShowErrors(true); }}
+            disabled={intake.status === "loading"}
+            className="mt-5 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-60"
+          >
+            {reviewConfirmed ? "Workload reviewed" : "I reviewed these fields — calculate estimate"}
+          </button>
+
           {showErrors && !validation.success && (
             <div role="alert" className="mt-4 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-[14px] text-danger">
               Some fields need attention: {validation.error.issues.slice(0, 3).map((x) => `${String(x.path[1] ?? "")} ${String(x.path[2] ?? "")} ${x.message}`.trim()).join(" · ")}
@@ -354,14 +366,14 @@ export default function WorkloadForm() {
               </div>
             </>
           ) : (
-            <p className="mt-2 text-[14px] text-ink-soft">Fill in the lines to see a live estimate.</p>
+            <p className="mt-2 text-[14px] text-ink-soft">Review the workload fields and confirm above to calculate an estimate.</p>
           )}
         </div>
 
         <button
           type="button"
           onClick={() => saveReport(false)}
-          disabled={saving || !validation.success}
+          disabled={saving || !validation.success || !reviewConfirmed}
           className="w-full rounded-xl bg-ink px-4 py-3 text-[15px] font-semibold text-paper hover:bg-brand-deep transition-colors disabled:opacity-60"
         >
           {saving ? "Creating your report…" : "See my full report →"}

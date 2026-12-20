@@ -1,9 +1,9 @@
 # BUILD_LOG.md
 
-> **Evidence note.** Entries below summarize work visible in git history and verified deployment activity. Exact hours for later sessions were not recorded; the candidate must supply them rather than guess. Days 5–6 remain open.
+> **Evidence note.** Entries below summarize work visible in git history and verified deployment activity. All hours below require the candidate’s verification; commit history does not establish personal time worked.
 
 ## Day 1 — 2026-12-15
-**Hours worked:** 5
+**Hours worked:** Not confirmed; candidate to fill from actual records.
 **Shipped today:** The whole MVP skeleton end-to-end. `lib/models.ts` (20 models, 6 providers, Dec-2026 list prices read from official pages) + `lib/tiers.ts` (tier matrix per task, LMArena 2026-11-22 backbone) + `lib/engine.ts` (5-lever waterfall: downgrade → routing → caching → batch → committed; invariant Σ savings = current − optimised) + zod intake schema + prompt + tolerant JSON parser + `/api/intake` (rate limit 10/hr/IP, $5/day ledger, 20s timeout, fallback), `/api/reports`, `/api/leads` (lead + email), `/analyze` form with localStorage draft + inferred badges, `/r/[id]` report page with lever chart + lead form, `/r/[id]/opengraph-image` (Satori PNG), 47 tests green, CI workflow, Supabase schema. Commits: `637b4f0` scaffold → `6033fdb` catalog → `4e41674` engine → `1d26e41` intake → `6b478c5` server → `ba81ab7` api → `021eabd` ui → `bc7decb` tests → `0ff858b` ci → docs.
 **Learned:** (1) In Next App Router each route handler gets its own module graph — a module-level in-memory store is *per route*, not per process; fixed by pinning the singleton to `globalThis`. (2) A 1M-requests × 1k-token caching test I wrote expected $7.60 and the engine's $7,600 was right — units slip (per-1M tokens vs per-token) is the easiest way to ship a wrong savings number; recompute independently in the test body. (3) Satori (OG images) fails on any multi-child div without explicit `display:flex`. (4) `create-next-app@16` ships `cacheComponents: true` which forbids `export const runtime = "nodejs"` on routes — removed the exports rather than the flag, kept the Tailwind turbopack loader rule.
 **Stuck on:** (for the candidate) CUSTOMER_CONVERSATIONS.md needs 3 real 10–15 minute calls. Git history needs commits on at least five distinct days; future entries must reflect real work.
@@ -30,19 +30,19 @@
 **Stuck on:** Independent-recipient test, concurrency tests, remaining pricing assumptions, three customer conversations and a final published video.
 **Tomorrow:** Continue real work, verify results and record the next genuine working day.
 
-## Day 5 — YYYY-MM-DD
-**Hours worked:** 0
-**Shipped today:** Not yet worked — replace this line on the actual day.
-**Learned:** —
-**Stuck on:** —
-**Tomorrow:** —
+## Day 5 — 2026-12-19
+**Hours worked:** Not recorded; candidate to verify whether this was a day off.
+**Shipped today:** No commit evidence found for this date; other work has not been independently verified.
+**Learned:** Not recorded.
+**Stuck on:** Real interview notes, documented hours, and final submission evidence remained incomplete.
+**Tomorrow:** Continue verified project work and update this entry honestly.
 
-## Day 6 — YYYY-MM-DD
-**Hours worked:** 0
-**Shipped today:** Not yet worked — replace this line on the actual day.
-**Learned:** —
-**Stuck on:** —
-**Tomorrow:** —
+## Day 6 — 2026-12-20
+**Hours worked:** Not recorded; candidate to fill from actual records.
+**Shipped today:** Fixed mobile savings-summary overlap (`eb0baed`). A narrated demo was created locally; its public upload remained pending.
+**Learned:** Three large currency amounts did not fit side by side on narrow screens.
+**Stuck on:** Genuine interviews, provider-side billing safeguards and a final review before submission.
+**Tomorrow:** Confirm personal hours, review and upload the demo, and complete outstanding checks.
 
 ---
 

@@ -1,28 +1,23 @@
-# METRICS.md
+# Metrics
 
-## North Star: **Qualified savings reports per week** — reports showing ≥ $1,000/month in savings that were *viewed to the bottom* and either saved (email) or shared (public link opened by someone else).
+## North Star: qualified reports reviewed and saved or shared per week
 
-Why this and not signups or DAU: Downshift is a lead-gen tool people use a few times a year — the whole point of the brief. The metric that matters to Meterline is not "people using the tool" but "reports that could become pipeline": a report is the product, and only a *qualified, reviewed, saved/shared* report has a buyer behind it. Views-to-the-bottom keeps the definition from being gamed by our own visits; the > $1,000 band matches the Meterline callout threshold, so the North Star moves in the same direction as calls booked. A DAU metric on a 3-times-a-year tool would reward notifications and tricks — exactly the wrong behaviour for a trust asset.
+Count a report once if it shows at least $1,000 in estimated monthly savings, is viewed through the breakdown, and is either saved by email or opened through its public link by another visitor. This is a proposed metric, not an existing measurement. It ties product usefulness to potential Meterline pipeline while recognising that engineers may use a cost calculator only a few times a year. Daily active users would reward repeat visits for their own sake.
 
-## Three input metrics that drive it
+A savings threshold is a qualification signal, not proof of a sale or actual realised savings. A result based on inaccurate inputs or an unacceptable model downgrade should not count as validated value merely because the number is large.
 
-1. **Visit → report generated** (target ≥ 20%). If people read the landing page and don't finish a report, nothing else matters. Instrument: `/analyze` mount → `POST /api/reports` success, per referrer.
-2. **Report → share or save** (target ≥ 25% combined; email ≥ 15%, public-link open ≥ 10%). This is the trust-and-value signal: a report worth saving is a report worth acting on. Instrument: `POST /api/leads` success + `/r/[id]` hits from a distinct visitor within 48h.
-3. **Intake success rate** (target ≥ 90%; fallback rate ≤ 10%). The AI step is the one place users can lose confidence — a fallback is fine (the manual form works), but a *high* fallback rate means the prompt or the model is failing people at the hardest moment (token counting).
+## Three input metrics
 
-Weekly review = 15 minutes: those three numbers, plus the North Star, plus which referrer drove them.
+1. **Visit to report:** percentage of landing-page visitors who generate a report. Initial hypothesis: 20%. This exposes friction before any lead capture.
+2. **Report to save or share:** percentage of generated reports followed by an email save or a share link opened by another visitor. Initial hypothesis: 25% combined; deduplicate people who do both.
+3. **AI intake success:** percentage of optional extraction attempts that return valid, reviewable fields. Initial hypothesis: 90%. Also track manual completion separately: a successful manual report is valuable, not a failed AI user.
 
-## What I'd instrument first
+## What to instrument first
 
-1. **Events on the three funnels** (anonymous, no PII): `landing_view`, `analyze_view`, `intake_submit` / `intake_fallback_reason`, `report_created`, `report_viewed_100pct`, `lead_saved`, `share_link_opened`. Six events, one table.
-2. **Referrer → conversion** (so GTM effort gets judged by qualified reports, not visits).
-3. **LLM spend ledger** (already built: `/api/intake` GET status) + fallback reasons; alert at 80% of the $5/day cap.
-4. **Savings distribution** of generated reports — median savings, share of reports above $1k — because if the median report saves 8%, the recommendation engine is too conservative and the promises are hollow; if it's > 90%, it's not believable.
+With appropriate privacy notices and minimal retention, record anonymous events for landing view, analysis start, extraction success or fallback, review confirmation, report creation, report breakdown viewed, email save, and share-link open. Attribute events to broad traffic sources without storing workload descriptions or email addresses in analytics. Count distinct visitors carefully and disclose that the second-person share test is only an approximation. No complete event pipeline is implemented yet.
 
-## The number that would make me change direction
+Track estimated provider expenditure and provider-side usage independently; the app's reservation ledger is not a billing invoice or a guaranteed provider-side cap. Monitor failed report saves and emails as reliability guardrails, and review the distribution of estimated savings for implausibly large outcomes.
 
-**Median reported savings below 20% of current spend, or share of reports with *no actionable change* above 50%.** Then the "most teams overpay" thesis isn't true for the people arriving (probably they're already on cheap/right models, or the quality tiers block the downgrades) — and the tool becomes a toy. The response would be to re-target the GTM at the > $1k-savings segment explicitly (pricing is already where the big overpayers are) or refocus on teams still on legacy frontier models with obvious cache/batch levers.
+## Change-direction threshold
 
-Second tripwire: **Visit → report under 10% for three straight weeks** — the promise on the landing page isn't landing, and copy/UX deserves the week, not more distribution.
-
-Secondary stop-loss: if **email → high-savings-qualified < 10%** after 500 emails, the email capture is collecting the wrong people (tourists) and should ask for spend band *first* to qualify before the report.
+If fewer than 10% of visitors create a report for three consecutive weeks with a meaningful sample, investigate comprehension and form friction before adding acquisition channels. If more than half of reviewed reports contain no actionable change, interview those users and reconsider the positioning rather than inventing savings. These thresholds are hypotheses to revisit after real usage data exists.

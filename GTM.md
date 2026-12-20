@@ -1,42 +1,26 @@
-# GTM.md
+# Go-to-market plan
 
-## The exact target user
+## User and trigger
 
-**The founding engineer or head of engineering at a 10–60 person, seed-to-Series-A B2B SaaS company that shipped an LLM feature 6–18 months ago and now has an API bill that shows up in the board deck.** Not "AI startups" — companies *using* AI as a feature: support automation, document extraction, copilots inside vertical SaaS. The person is not an ML specialist; they inherited the OpenAI key, picked GPT-4-class at launch, and have never revisited it. Budget sign-off is theirs or the CTO's. They feel the bill personally because it comes out of the runway they're trying to extend.
+Target a founding engineer or engineering lead at a seed-to-Series B B2B SaaS company with an LLM feature in production and a monthly API bill they can influence. They are not necessarily a dedicated FinOps specialist. Their trigger is an unexpectedly large provider invoice, a new budget review, or a product team proposing to scale a support assistant. Likely searches include “reduce LLM API costs”, “prompt caching calculator”, and “batch API pricing”.
 
-Secondary: fractional CTOs / dev consultants who run the same audit for several clients.
+The promise is a transparent estimate, not a guarantee that a smaller model will meet quality or latency requirements. A shareable report gives an engineer a concrete starting point for discussing trade-offs with their team.
 
-## The moment they need this tool
+## First 100 users in 30 days — no paid acquisition
 
-The invoice. Specifically: a month where the LLM line jumped 30%+ because usage grew, the CFO or CEO asks *"why is this growing faster than revenue?"*, and there is no good answer. They open the pricing page, see 40 models and per-token prices, and think "I don't have a day to figure this out." What they search: "reduce OpenAI API costs", "gpt-4o cheaper alternative same quality", "OpenAI batch API discount", "prompt caching savings calculator", "LLM cost optimization". The tool must look like the first genuinely useful result, not a lead-gen quiz.
+- **Days 1–5:** Interview engineers who actually pay for model APIs. Recruit through personal networks and relevant developer communities. Share a working report only with consent; record recurring objections and improve clarity.
+- **Days 6–10:** Publish a concise cost breakdown and Show HN post, with an honest explanation of assumptions and an accessible live demo. Participate in the discussion rather than repeatedly posting promotional links.
+- **Days 11–20:** Share a technical teardown in relevant communities such as Hacker News, r/LocalLLaMA, AI Engineer and LangChain Discords where community rules permit it. Respond to questions, including criticism of model quality assumptions. Pitch an educational item to TLDR AI and Ben's Bites without assuming placement.
+- **Days 21–30:** Offer short, opt-in workload reviews to founders and engineering leads in relevant communities. Publish anonymised examples only with permission. Track source-to-report conversion and repeat the channels producing useful reports rather than mere clicks.
 
-## Where they spend time online
+These activities are hypotheses, not claims of actual outreach or results. Aim for 100 unique users, not 100 manufactured accounts.
 
-- **Hacker News** (Show HN + comments on model-launch threads; the audience *is* this person)
-- **r/LocalLLaMA and r/ExperiencedDevs** — price-per-token threads every week
-- **Discords:** AI Engineer, LangChain/LlamaIndex, a handful of founder Discords (YC, Ramp-style communities)
-- **Newsletters they read:** Latent Space, The Pragmatic Engineer, Ben's Bites, TLDR AI, Simon Willison's blog
-- **X lists:** @swyx, @simonw, the AI-engineering list (people who quote-tweet pricing tables)
-- **Algolia/HN "Who is hiring AI" threads** and the AI Engineer World's Fair Slack
+## Meterline-specific distribution
 
-## First 100 users in 30 days, no paid budget
+A future Meterline gateway could offer existing customers an opt-in cost breakdown based on their metered model mix, alongside an invoice or dashboard. This would require customer permission and an actual integration; neither exists in this prototype. A useful report might encourage internal sharing or a conversation about committed capacity.
 
-1. **Days 1–3 — seed with the people already arguing about this.** Reply usefully (not spam) in the 3–4 live HN/Reddit threads about API pricing, with the sample report link for the brief's own example ("we ran the support-bot-on-a-frontier-model example: $1,450 → $37/mo"). The report URL *is* the ad.
-2. **Day 4 — Show HN: "Downshift — find out what your LLM bill should be, free, no login."** Launch 8–10am ET Tuesday. The HN crowd will attack the tier placements; MODEL_TIERS.md with linked sources is the armour. Target: top-10 front page → ~3–5k visitors.
-3. **Days 5–12 — newsletter + X.** Pitch a 150-word blurb to TLDR AI and Ben's Bites (they run free tools monthly); post a thread on X with the generated OG card as the hook. DM 10 AI-eng personalities a *personalised* report on a workload they publicly described.
-4. **Days 13–24 — go where the buyers already congregate.** Offer a free "cost audit" clinic in AI Engineer / founder Discords (an hour of answers + report links). Write one genuinely useful teardown: "We priced 20 models on a 40k-chat support bot — here's the table" — publish on dev.to + HN as a text post.
-5. **Days 25–30 — convert sharers into distribution.** Every report has a public link and OG card (the growth loop). Add "built with Downshift" on the embedded OG. Follow up with everyone who saved a high-savings report: that list becomes Meterline's call pipeline, which is the actual business.
+## Week-one goals and guardrails
 
-Funnel arithmetic: HN front page → ~4,000 visits → ~25–30% run a report → ~1,100 reports → ~15% leave email → ~165 emails → ~100 "users" is hit around the newsletter drop even if HN underperforms (250 visits/day organic from the SEO pages: "LLM cost calculator", "gpt-6 pricing per 1M tokens").
+A reasonable initial target is 100 unique visitors, 20 reports, five saves or shares, and two substantive usability conversations. For larger reports, aim for one qualified call request, without promising that a booking system exists today. These are targets rather than observed metrics.
 
-## One distribution channel only Meterline could use
-
-**The routing gateway's own invoice.** Meterline bills committed-capacity customers monthly — every invoice & usage email can carry a line: *"You're on track to spend $X this month. Here's what the same workload would cost on a cheaper qualifying model → [Downshift report, pre-filled from the gateway's actual model mix]."* Nobody else can generate a *real* report from real metered traffic. For gateway customers the tool stops being a calculator and becomes a monthly savings statement — the retention loop for Meterline's core product and the top of the funnel for new committed contracts at the same time.
-
-## What good week-1 numbers look like
-
-- **1,500+ unique visitors**, **300+ reports generated** (≥ 20% visit→report), **60+ emails saved** on reports, ≥ 15% of reports shared (any public link opened by a second person).
-- **5+ calls booked** from reports showing > $1,000/mo savings (the band that gets the Meterline callout).
-- **HN front page for ≥ 6 hours**; ≥ 40 comments (even critical ones — the tier debates are free distribution).
-- **≥ 3 inbound "can you do this for our stack?"** messages — the signal that the *problem* is felt, not just the tool being cute.
-- Guardrail numbers: intake fallback rate < 10% (LLM extraction working), median report→email drop-off < 70% (email ask isn't too early), 0 abuse incidents (rate limits hold).
+Monitor visit-to-report completion, report-to-save/share, intake failure and manual-fallback rates. Also inspect the assumptions behind large savings estimates: a spectacular number is not useful if switching models reduces quality. Never publish or retain a customer's workload beyond the stated data practices merely to improve a funnel metric.
