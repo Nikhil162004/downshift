@@ -59,8 +59,8 @@ export function reportEmailHtml(reportUrl: string, savingsLine: string): string 
     <p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280">Downshift · by Meterline</p>
     <h1 style="margin:0 0 12px;font-size:22px;color:#111827">Your LLM cost report is ready</h1>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#374151">${escapeHtml(savingsLine)}</p>
-    <a href="${reportUrl}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:8px">Open my report →</a>
-    <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#6b7280">Public link (shareable, no personal details):<br><a href="${reportUrl}" style="color:#2563eb">${reportUrl}</a></p>
+    <a href="${escapeHtml(reportUrl)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:8px">Open my report →</a>
+    <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#6b7280">Public link (shareable, no personal details):<br><a href="${escapeHtml(reportUrl)}" style="color:#2563eb">${escapeHtml(reportUrl)}</a></p>
     <p style="margin:16px 0 0;font-size:12px;color:#9ca3af">You asked us to email you this report. We won't send anything else unless you ask.</p>
   </div>
 </body></html>`;

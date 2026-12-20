@@ -1,3 +1,4 @@
+import { readJsonLimited, RequestTooLarge } from "@/lib/server/request";
 import { NextResponse } from "next/server";
 import { MAX_INTAKE_CHARS } from "@/lib/prompt";
 import { parseIntakeResponse, describeFailure } from "@/lib/intake";
@@ -31,8 +32,9 @@ export async function POST(req: Request) {
 
   let body: unknown;
   try {
-    body = await req.json();
-  } catch {
+    body = await readJsonLimited(req);
+  } catch (error) {
+    if (error instanceof RequestTooLarge) return NextResponse.json({ ok: false, fallback: true, error: "Request too large." }, { status: 413 });
     return NextResponse.json({ ok: false, fallback: true, error: "Invalid request body." }, { status: 400 });
   }
 

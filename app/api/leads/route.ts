@@ -1,3 +1,4 @@
+import { readJsonLimited, RequestTooLarge, emailReportUrl } from "@/lib/server/request";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { workloadSchema } from "@/lib/workload";
@@ -38,8 +39,9 @@ export async function POST(req: Request) {
 
   let body: unknown;
   try {
-    body = await req.json();
-  } catch {
+    body = await readJsonLimited(req);
+  } catch (error) {
+    if (error instanceof RequestTooLarge) return NextResponse.json({ error: "Request too large." }, { status: 413 });
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
@@ -105,10 +107,9 @@ export async function POST(req: Request) {
   // Email is best-effort: the lead is already stored and the link is returned.
   let emailSent = false;
   try {
-    const origin = new URL(req.url).origin;
     const result = await sendReportEmail({
       to: lead.email.trim(),
-      reportUrl: `${origin}${reportUrl}`,
+      reportUrl: emailReportUrl(reportUrl, req.url),
       savingsLine,
     });
     emailSent = result.sent;
