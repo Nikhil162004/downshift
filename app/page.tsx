@@ -63,18 +63,18 @@ export default function Home() {
                   <span>Savings report</span>
                   <span className="rounded-full border border-night-line px-2 py-0.5">sample</span>
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  <div>
+                <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4">
+                  <div className="min-w-0">
                     <div className="text-[11px] uppercase tracking-wide text-[#8b877d]">Today</div>
-                    <div className="tabular mt-1 text-2xl font-semibold text-paper">{money(sampleNow)}</div>
+                    <div className="tabular mt-1 text-[clamp(1rem,4vw,1.375rem)] font-semibold text-paper">{money(sampleNow)}</div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-[11px] uppercase tracking-wide text-[#8b877d]">Optimised</div>
-                    <div className="tabular mt-1 text-2xl font-semibold text-[#8fd3ab]">{money(sampleNext)}</div>
+                    <div className="tabular mt-1 text-[clamp(1rem,4vw,1.375rem)] font-semibold text-[#8fd3ab]">{money(sampleNext)}</div>
                   </div>
-                  <div>
+                  <div className="col-span-2 min-w-0">
                     <div className="text-[11px] uppercase tracking-wide text-[#8b877d]">Saved / yr</div>
-                    <div className="tabular mt-1 text-2xl font-semibold text-paper">{money(sampleSave * 12)}</div>
+                    <div className="tabular mt-1 text-[clamp(1rem,4vw,1.375rem)] font-semibold text-paper">{money(sampleSave * 12)}</div>
                   </div>
                 </div>
                 <div className="mt-6 space-y-3">
