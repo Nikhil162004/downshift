@@ -12,7 +12,7 @@
 | ![Full report](docs/screenshots/04-report-full.png) **Full report** — lever chart, per-line breakdowns, top-3 options, lead capture. | ![AI review](docs/screenshots/08-ai-review.png) **AI review step** — extracted fields with amber "inferred" tags to edit before any math. |
 | ![Step-by-step waterfall](docs/screenshots/05-report-steps.png) **Step-by-step waterfall** — how each line's saving is built, in order, no double-counting. | ![Mobile](docs/screenshots/07-mobile-report.png) **Mobile** — the report on a phone. |
 
-**Demo video:** A narrated demo has been recorded for review; it has not yet been uploaded and predates the review-confirmation change. Add the final public video link before submission.
+**Demo video:** [Watch the narrated walkthrough](https://downshift-iota.vercel.app/demo.mp4) (AI-generated voice; 2 minutes 12 seconds).
 
 ## Quick start
 

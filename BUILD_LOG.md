@@ -39,7 +39,7 @@
 
 ## Day 6 — 2026-12-20
 **Hours worked:** Not recorded; candidate to fill from actual records.
-**Shipped today:** Fixed mobile savings-summary overlap (`eb0baed`). A narrated demo was created locally; its public upload remained pending.
+**Shipped today:** Fixed mobile savings-summary overlap (`eb0baed`), required explicit workload review before calculation (`0532485`), and created a narrated demo for public hosting.
 **Learned:** Three large currency amounts did not fit side by side on narrow screens.
 **Stuck on:** Genuine interviews, provider-side billing safeguards and a final review before submission.
 **Tomorrow:** Confirm personal hours, review and upload the demo, and complete outstanding checks.
