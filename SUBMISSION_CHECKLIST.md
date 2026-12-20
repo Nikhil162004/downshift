@@ -7,7 +7,7 @@ This file tracks work that requires real accounts, independent evidence, or the 
 - Public site and GitHub repository are live; a sample report was saved and viewed.
 - NaraRouter GLM 5.3 Flash Free returned a valid live intake response. Free eligibility, pricing and overage behavior may change; keep the prepaid balance at zero and validate safeguards before relying on them.
 - Brevo is deployed with a verified free-email sender. Brevo accepted a production test and the user confirmed receipt in their other Gmail inbox. Independent-recipient delivery is still unverified; free-email sender rewriting and spam placement remain possible.
-- Latest local CI: 63 tests pass, with lint and type-check passing; production build passes. Verify the latest remote GitHub Actions run separately.
+- Latest local CI: 64 tests pass, with lint and type-check passing; production build passes. Verify the latest remote GitHub Actions run separately.
 - A narrated demo showing the review gate is hosted at `/demo.mp4` and linked from README. The candidate should review it before submission.
 
 ## Before enabling AI or deploying

@@ -182,6 +182,11 @@ export const MODEL_TIERS: Record<ModelId, ModelTierInfo> = {
     why: "Open-weight flagship on Together; arena lists Muse Spark 1.2/1.3 at 1493-1498 (top-15) — near-frontier for chat, mid vs. top frontier. Judgment call.",
     sourceUrl: "https://arena.ai/leaderboard/chat/text",
   },
+  "muse-glimmer-30b": {
+    base: "mid",
+    why: "Together describes a 30B agentic model; mid quality is a provisional judgment, not a guarantee of task equivalence.",
+    sourceUrl: "https://www.together.ai/models/muse-glimmer",
+  },
   "inkling-2-small": {
     base: "small",
     why: "Together's small hosted model at $0.30/$1.00; no arena top-100 placement — placed by price/positioning. Judgment call.",

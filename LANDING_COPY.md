@@ -16,7 +16,7 @@ The copy actually shipped on `/` and `/analyze` (and mirrored in the metadata).
 (Secondary: "See a sample report" → `/r/demo`, for people who want proof before typing.)
 
 **Supporting line under the CTA:**
-> 20 models across 6 providers · prices checked 2026-12-15 · all math shown step by step
+> 21 models across 6 providers · prices checked 2026-12-15 · all math shown step by step
 
 ## Social proof block
 

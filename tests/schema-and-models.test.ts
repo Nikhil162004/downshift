@@ -14,6 +14,14 @@ describe("model catalog — coverage requirements from the brief", () => {
     }
   });
 
+  it("includes three Together model positions with sourced mid-tier pricing", () => {
+    const tiers = new Set(modelsByProvider("together").map((m) => m.positioning));
+    expect([...tiers].sort()).toEqual(["frontier", "mid", "small"]);
+    expect(MODELS["muse-glimmer-30b"].pricing.inputPerM).toBe(0.35);
+    expect(MODELS["muse-glimmer-30b"].pricing.outputPerM).toBe(1.5);
+    expect(MODELS["muse-glimmer-30b"].contextK).toBe(131);
+  });
+
   it("records the documented 1M context windows for Claude 5 and Mistral Large 4", () => {
     for (const id of ["claude-fable-5.2", "claude-opus-5.5", "claude-sonnet-5.5", "claude-haiku-5.5", "mistral-large-4"] as const) {
       expect(MODELS[id].contextK).toBe(1000);

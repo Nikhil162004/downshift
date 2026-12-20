@@ -64,7 +64,7 @@ This prototype is not yet ready to submit. AI intake requires an atomic Supabase
 
 | File | What it is |
 |---|---|
-| `lib/models.ts` | 20 models · 6 providers · list prices checked 2026-12-15 · cache/batch mechanics |
+| `lib/models.ts` | 21 models · 6 providers · list prices checked 2026-12-15 · cache/batch mechanics |
 | `lib/tiers.ts` | quality tiers per task type (LMArena 2026-11-22 backbone) + routing shares |
 | `lib/engine.ts` | the deterministic cost waterfall |
 | `lib/intake-schema.ts`, `lib/intake.ts`, `lib/prompt.ts` | LLM contract: schema, tolerant parse, prompt |

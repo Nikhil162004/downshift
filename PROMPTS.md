@@ -51,6 +51,7 @@ Model catalog (id — display name (provider, positioning)):
 - deepseek-v4-pro — DeepSeek V4 Pro (deepseek, frontier)
 - deepseek-flash — DeepSeek Flash (V4.1) (deepseek, small)
 - muse-spark-open — Muse Spark Open (816B) (together, frontier)
+- muse-glimmer-30b — Muse Glimmer 30B (together, mid)
 - inkling-2-small — Inkling 2 Small (together, small)
 - qwen3.8-flash — Qwen3.8 Flash (together, small)
 ```
@@ -85,7 +86,7 @@ Respond with JSON matching this JSON Schema:
         "required": ["name","model","requestsPerMonth","avgInputTokens","avgOutputTokens","task","quality","cacheableShare","batchableShare","inferredFields"],
         "properties": {
           "name": { "type": "string" },
-          "model": { "type": "string", "enum": ["gpt-6.3-astra", "…20 ids…"] },
+          "model": { "type": "string", "enum": ["gpt-6.3-astra", "…21 ids…"] },
           "requestsPerMonth": { "type": "integer" },
           "avgInputTokens": { "type": "integer" },
           "avgOutputTokens": { "type": "integer" },

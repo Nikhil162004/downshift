@@ -54,6 +54,7 @@ Arena is a preference leaderboard, not a capability oracle. I use it as the **ti
 | DeepSeek V4 Pro (DeepSeek) | **mid** | 1458 overall (#7 text arena — on the Pareto "on the frontier" list at #7) | arena overall | 69 points below #1 → mid, not frontier, despite the "Pro" name and a 1M context |
 | DeepSeek Flash V4.1 (DeepSeek) | **small** | DeepSeek-V4-Flash 1436 overall, 1484 coding | arena overall + coding | Cheapest credible generalist |
 | Muse Spark Open 816B (Together) | **mid** | Muse Spark 1.2/1.3 at 1493–1498 (#12–#15 overall) | arena overall | **Judgment call:** near-frontier on chat (the arena number would allow frontier), but as an open-weight the code/agentic evidence is thinner; placed mid to be conservative on code/agentic, promoted to frontier for classification/summarisation like all mids |
+| Muse Glimmer 30B (Together) | **mid** | no independent task-by-task comparison verified | [Together model documentation](https://www.together.ai/models/muse-glimmer) | Provisional judgment based on positioning; evaluate quality for your own workloads |
 | Inkling 2 Small (Together) | **small** | no row | $0.30/$1.00, smallest on Together's page | Positioned by price/size |
 | Qwen3.8 Flash (Together) | **small** | no row | $0.15/$0.47 Flash-class | Positioned by price/size |
 
@@ -66,4 +67,4 @@ Arena is a preference leaderboard, not a capability oracle. I use it as the **ti
 
 ## Replacing judgment with your own evals
 
-The tier matrix is 18 lines × 1 enum in `lib/tiers.ts` (`base`). If you have evals on your own traffic, change `base` there and re-run `npm run test` — nothing else in the engine hardcodes tiers.
+The tier matrix assigns one base enum per model in `lib/tiers.ts` (`base`). If you have evals on your own traffic, change `base` there and re-run `npm run test` — nothing else in the engine hardcodes tiers.
